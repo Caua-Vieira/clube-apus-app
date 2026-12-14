@@ -1,0 +1,20 @@
+{
+  "name": "clube-apus-app",
+  "private": true,
+  "version": "0.0.0",
+  "description": "App do Clube de Desbravadores APUS",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @apus/shared",
+    "dev:api": "npm run build:shared && npm run dev -w @apus/api",
+    "dev:mobile": "npm run build:shared && npm run start -w @apus/mobile",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "postinstall": "npm run build:shared"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
