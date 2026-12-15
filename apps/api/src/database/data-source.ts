@@ -2,21 +2,21 @@ import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 
 import { env } from '../config/env';
-import { AnexoEvento } from '../entities/AnexoEvento';
-import { Aviso } from '../entities/Aviso';
-import { ConfigClube } from '../entities/ConfigClube';
-import { Evento } from '../entities/Evento';
-import { UsuarioDirecao } from '../entities/UsuarioDirecao';
+import { Announcement } from '../entities/Announcement';
+import { ClubSettings } from '../entities/ClubSettings';
+import { Event } from '../entities/Event';
+import { EventAttachment } from '../entities/EventAttachment';
+import { LeadershipUser } from '../entities/LeadershipUser';
 
-const usaSsl = /sslmode=require/.test(env.DATABASE_URL);
+const useSsl = /sslmode=require/.test(env.DATABASE_URL);
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
   url: env.DATABASE_URL,
-  ssl: usaSsl ? { rejectUnauthorized: false } : false,
-  entities: [UsuarioDirecao, Evento, AnexoEvento, Aviso, ConfigClube],
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
+  entities: [LeadershipUser, Event, EventAttachment, Announcement, ClubSettings],
   migrations: [__dirname + '/migrations/*.{ts,js}'],
-  // O schema muda só por migration, nunca automaticamente.
+  // The schema only changes through migrations, never automatically.
   synchronize: false,
   logging: env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
 });

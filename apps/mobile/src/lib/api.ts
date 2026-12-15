@@ -1,10 +1,10 @@
 /**
- * Cliente HTTP da API. A URL vem de EXPO_PUBLIC_API_URL (arquivo .env do app).
- * No celular, "localhost" é o próprio celular: use o IP do seu PC na rede Wi-Fi.
+ * HTTP client for the API. The URL comes from EXPO_PUBLIC_API_URL (the app's .env file).
+ * On a phone, "localhost" is the phone itself: use your PC's IP on the Wi-Fi network.
  */
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3333';
 
-export class ErroApi extends Error {
+export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
@@ -13,38 +13,38 @@ export class ErroApi extends Error {
   }
 }
 
-let tokenAtual: string | null = null;
-let aoExpirarSessao: (() => void) | null = null;
+let currentToken: string | null = null;
+let onSessionExpired: (() => void) | null = null;
 
-/** Chamado pela sessão: guarda o token e o que fazer quando a API responder 401. */
-export function configurarApi(token: string | null, aoExpirar: () => void) {
-  tokenAtual = token;
-  aoExpirarSessao = aoExpirar;
+/** Called by the session provider: stores the token and what to do when the API answers 401. */
+export function configureApi(token: string | null, onExpired: () => void) {
+  currentToken = token;
+  onSessionExpired = onExpired;
 }
 
-export async function api<T>(caminho: string, opcoes: { metodo?: string; corpo?: unknown } = {}): Promise<T> {
-  const tokenEnviado = tokenAtual;
-  let resposta: Response;
+export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+  const sentToken = currentToken;
+  let response: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
-      method: opcoes.metodo ?? 'GET',
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? 'GET',
       headers: {
         'Content-Type': 'application/json',
-        ...(tokenEnviado ? { Authorization: `Bearer ${tokenEnviado}` } : {}),
+        ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
       },
-      body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ErroApi(0, 'Sem conexão com o servidor. Verifique sua internet.');
+    throw new ApiError(0, 'Sem conexão com o servidor. Verifique sua internet.');
   }
 
-  if (resposta.status === 204) return undefined as T;
+  if (response.status === 204) return undefined as T;
 
-  const dados = await resposta.json().catch(() => ({}));
-  if (!resposta.ok) {
-    // Só derruba a sessão se esta requisição foi com o token atual (e ele foi recusado).
-    if (resposta.status === 401 && tokenEnviado && tokenEnviado === tokenAtual) aoExpirarSessao?.();
-    throw new ErroApi(resposta.status, dados.erro ?? 'Algo deu errado. Tente novamente.');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    // Only end the session if this request carried the current token and it was rejected.
+    if (response.status === 401 && sentToken && sentToken === currentToken) onSessionExpired?.();
+    throw new ApiError(response.status, data.error ?? 'Algo deu errado. Tente novamente.');
   }
-  return dados as T;
+  return data as T;
 }

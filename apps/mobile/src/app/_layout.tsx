@@ -3,38 +3,38 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { Cores } from '@/constants/tema';
-import { SessaoProvider, useSessao } from '@/lib/sessao';
+import { Colors } from '@/constants/theme';
+import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 
-function Navegacao() {
-  const { sessao, carregando } = useSessao();
+function Navigation() {
+  const { session, loading } = useSession();
 
   useEffect(() => {
-    if (!carregando) SplashScreen.hideAsync();
-  }, [carregando]);
+    if (!loading) SplashScreen.hideAsync();
+  }, [loading]);
 
-  // Mantém a tela de abertura enquanto lê a sessão salva no aparelho.
-  if (carregando) return null;
+  // Keep the splash screen up while the saved session is read from the device.
+  if (loading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Cores.papel } }}>
-      {/* Sem sessão: entrada com o código do clube ou login da direção */}
-      <Stack.Protected guard={!sessao}>
-        <Stack.Screen name="entrada" />
-        <Stack.Screen name="login-direcao" />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.paper } }}>
+      {/* Signed out: enter with the club code, or leadership login */}
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="leadership-login" />
       </Stack.Protected>
 
-      {/* Com sessão (pais, membros ou direção) */}
-      <Stack.Protected guard={!!sessao}>
+      {/* Signed in (parents, members or leadership) */}
+      <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="evento/[id]" />
+        <Stack.Screen name="event/[id]" />
       </Stack.Protected>
 
-      {/* Só a direção */}
-      <Stack.Protected guard={sessao?.perfil === 'direcao'}>
-        <Stack.Screen name="direcao" />
+      {/* Leadership only */}
+      <Stack.Protected guard={session?.role === 'leadership'}>
+        <Stack.Screen name="leadership" />
       </Stack.Protected>
     </Stack>
   );
@@ -42,9 +42,9 @@ function Navegacao() {
 
 export default function RootLayout() {
   return (
-    <SessaoProvider>
+    <SessionProvider>
       <StatusBar style="light" />
-      <Navegacao />
-    </SessaoProvider>
+      <Navigation />
+    </SessionProvider>
   );
 }

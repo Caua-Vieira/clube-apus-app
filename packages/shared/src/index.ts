@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-// Mensagens padrão do Zod em português, no app e na API.
+// Default Zod messages in Portuguese, for both the app and the API.
 z.config(z.locales.ptBR());
 
 export * from './auth';
-export * from './eventos';
-export * from './avisos';
+export * from './events';
+export * from './announcements';

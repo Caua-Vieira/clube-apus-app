@@ -3,13 +3,13 @@ import express from 'express';
 import helmet from 'helmet';
 
 import { env } from './config/env';
-import { rotaNaoEncontrada, tratarErros } from './middlewares/erros';
+import { errorHandler, notFound } from './middlewares/errors';
+import { announcementsRoutes } from './modules/announcements/announcements.routes';
 import { authRoutes } from './modules/auth/auth.routes';
-import { avisosRoutes } from './modules/avisos/avisos.routes';
-import { clubeRoutes } from './modules/clube/clube.routes';
-import { eventosRoutes } from './modules/eventos/eventos.routes';
+import { clubRoutes } from './modules/club/club.routes';
+import { eventsRoutes } from './modules/events/events.routes';
 
-export function criarApp() {
+export function createApp() {
   const app = express();
 
   app.use(helmet());
@@ -22,18 +22,18 @@ export function criarApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  // Usado pelo Render para saber se a API está de pé.
+  // Used by Render to check that the API is up.
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });
 
   app.use('/auth', authRoutes);
-  app.use('/clube', clubeRoutes);
-  app.use('/eventos', eventosRoutes);
-  app.use('/avisos', avisosRoutes);
+  app.use('/club', clubRoutes);
+  app.use('/events', eventsRoutes);
+  app.use('/announcements', announcementsRoutes);
 
-  app.use(rotaNaoEncontrada);
-  app.use(tratarErros);
+  app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }

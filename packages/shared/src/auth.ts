@@ -1,36 +1,37 @@
 import { z } from 'zod';
 
-/** Quem está usando o app: a direção (com login) ou pais e membros (com o código do clube). */
-export const PerfilAcesso = z.enum(['direcao', 'membro']);
-export type PerfilAcesso = z.infer<typeof PerfilAcesso>;
+/** Who is using the app: club leadership (email + password) or parents and members (club access code). */
+export const AccessRole = z.enum(['leadership', 'member']);
+export type AccessRole = z.infer<typeof AccessRole>;
 
-/** Login da direção: e-mail e senha. */
-export const LoginDirecaoSchema = z.object({
+/** Leadership login: email and password. */
+export const LeadershipLoginSchema = z.object({
   email: z.email('E-mail inválido').transform((v) => v.trim().toLowerCase()),
-  senha: z.string().min(1, 'Informe a senha'),
+  password: z.string().min(1, 'Informe a senha'),
 });
-export type LoginDirecaoInput = z.infer<typeof LoginDirecaoSchema>;
+export type LeadershipLoginInput = z.infer<typeof LeadershipLoginSchema>;
 
-/** Entrada de pais e membros: só o código divulgado pelo clube. */
-export const EntradaCodigoSchema = z.object({
-  codigo: z
+/** Parents and members sign in with just the code shared by the club. */
+export const AccessCodeSchema = z.object({
+  code: z
     .string()
     .trim()
     .min(4, 'O código tem pelo menos 4 caracteres')
     .transform((v) => v.toUpperCase()),
 });
-export type EntradaCodigoInput = z.infer<typeof EntradaCodigoSchema>;
+export type AccessCodeInput = z.infer<typeof AccessCodeSchema>;
 
-export interface UsuarioDirecao {
+export interface LeadershipUser {
   id: string;
-  nome: string;
+  name: string;
   email: string;
-  cargo: string;
+  /** E.g. "Diretor", "Secretária" (shown to users, so kept in Portuguese). */
+  position: string;
 }
 
-export interface SessaoResposta {
+export interface SessionResponse {
   token: string;
-  perfil: PerfilAcesso;
-  /** Presente só no login da direção. */
-  usuario?: UsuarioDirecao;
+  role: AccessRole;
+  /** Only present on leadership login. */
+  user?: LeadershipUser;
 }

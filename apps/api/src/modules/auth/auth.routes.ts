@@ -1,22 +1,22 @@
 import { Router } from 'express';
 import {
-  EntradaCodigoSchema,
-  LoginDirecaoSchema,
-  type EntradaCodigoInput,
-  type LoginDirecaoInput,
+  AccessCodeSchema,
+  LeadershipLoginSchema,
+  type AccessCodeInput,
+  type LeadershipLoginInput,
 } from '@apus/shared';
 
-import { validarBody } from '../../middlewares/validar';
-import { entrarComCodigo, loginDirecao } from './auth.service';
+import { validateBody } from '../../middlewares/validate';
+import { loginLeadership, loginWithCode } from './auth.service';
 
 export const authRoutes = Router();
 
-authRoutes.post('/direcao', validarBody(LoginDirecaoSchema), async (req, res) => {
-  const { email, senha } = req.body as LoginDirecaoInput;
-  res.json(await loginDirecao(email, senha));
+authRoutes.post('/leadership', validateBody(LeadershipLoginSchema), async (req, res) => {
+  const { email, password } = req.body as LeadershipLoginInput;
+  res.json(await loginLeadership(email, password));
 });
 
-authRoutes.post('/codigo', validarBody(EntradaCodigoSchema), async (req, res) => {
-  const { codigo } = req.body as EntradaCodigoInput;
-  res.json(await entrarComCodigo(codigo));
+authRoutes.post('/code', validateBody(AccessCodeSchema), async (req, res) => {
+  const { code } = req.body as AccessCodeInput;
+  res.json(await loginWithCode(code));
 });

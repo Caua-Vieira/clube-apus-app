@@ -2,29 +2,30 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
-import { Cores } from '@/constants/tema';
+import { Colors } from '@/constants/theme';
 
-type Icone = keyof typeof Ionicons.glyphMap;
+type IconName = keyof typeof Ionicons.glyphMap;
 
-function icone(nome: Icone) {
-  return ({ color, size }: { color: ColorValue; size: number }) => (
-    <Ionicons name={nome} color={color as string} size={size} />
-  );
+function tabIcon(name: IconName) {
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} color={color as string} size={size} />;
+  }
+  return TabIcon;
 }
 
-export default function AbasLayout() {
+export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Cores.marinho,
-        tabBarInactiveTintColor: Cores.textoApagado,
-        tabBarStyle: { backgroundColor: Cores.cartao, borderTopColor: Cores.borda },
+        tabBarActiveTintColor: Colors.navy,
+        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarStyle: { backgroundColor: Colors.card, borderTopColor: Colors.border },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: icone('home-outline') }} />
-      <Tabs.Screen name="agenda" options={{ title: 'Agenda', tabBarIcon: icone('calendar-outline') }} />
-      <Tabs.Screen name="contato" options={{ title: 'Contato', tabBarIcon: icone('chatbubble-outline') }} />
-      <Tabs.Screen name="sobre" options={{ title: 'Sobre', tabBarIcon: icone('information-circle-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: tabIcon('home-outline') }} />
+      <Tabs.Screen name="schedule" options={{ title: 'Agenda', tabBarIcon: tabIcon('calendar-outline') }} />
+      <Tabs.Screen name="contact" options={{ title: 'Contato', tabBarIcon: tabIcon('chatbubble-outline') }} />
+      <Tabs.Screen name="about" options={{ title: 'Sobre', tabBarIcon: tabIcon('information-circle-outline') }} />
     </Tabs>
   );
 }
