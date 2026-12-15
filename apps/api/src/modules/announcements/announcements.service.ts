@@ -30,6 +30,12 @@ export async function list(limit = 30): Promise<AnnouncementDTO[]> {
   return announcements.map(toDTO);
 }
 
+export async function findById(id: string): Promise<AnnouncementDTO> {
+  const announcement = await repo().findOne({ where: { id }, relations: { author: true } });
+  if (!announcement) throw new HttpError(404, 'Aviso não encontrado');
+  return toDTO(announcement);
+}
+
 export async function create(input: ValidAnnouncementInput, authorId: string): Promise<AnnouncementDTO> {
   const announcement = await repo().save(
     repo().create({
@@ -42,6 +48,15 @@ export async function create(input: ValidAnnouncementInput, authorId: string): P
   // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
   const saved = await repo().findOneOrFail({ where: { id: announcement.id }, relations: { author: true } });
   return toDTO(saved);
+}
+
+export async function update(id: string, input: ValidAnnouncementInput): Promise<AnnouncementDTO> {
+  const announcement = await repo().findOne({ where: { id }, relations: { author: true } });
+  if (!announcement) throw new HttpError(404, 'Aviso não encontrado');
+
+  Object.assign(announcement, { title: input.title, message: input.message, priority: input.priority });
+  await repo().save(announcement);
+  return toDTO(announcement);
 }
 
 export async function remove(id: string): Promise<void> {

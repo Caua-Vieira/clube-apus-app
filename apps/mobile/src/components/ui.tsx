@@ -51,11 +51,64 @@ export function Button({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  error,
+  tone = 'onDark',
+  multiline,
+  style,
+  ...props
+}: TextInputProps & { label: string; error?: string; tone?: 'onDark' | 'onLight' }) {
+  const onLight = tone === 'onLight';
   return (
     <View style={{ gap: 6 }}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor={Colors.textMuted} style={styles.input} {...props} />
+      <Text style={[styles.label, onLight && { color: Colors.text }]}>{label}</Text>
+      <TextInput
+        placeholderTextColor={Colors.textMuted}
+        multiline={multiline}
+        style={[
+          styles.input,
+          onLight && styles.inputOnLight,
+          multiline && styles.inputMultiline,
+          !!error && { borderColor: Colors.red },
+          style,
+        ]}
+        {...props}
+      />
+      {error && <Text style={styles.fieldError}>{error}</Text>}
+    </View>
+  );
+}
+
+export function ChoiceChips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={[styles.label, { color: Colors.text }]}>{label}</Text>
+      <View style={styles.chips}>
+        {options.map((option) => {
+          const active = option.value === value;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => onChange(option.value)}
+              style={[styles.chip, active && styles.chipActive]}>
+              <Text style={[styles.chipText, active && { color: Colors.textLight }]}>{option.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -89,5 +142,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.text,
   },
+  inputOnLight: { borderWidth: 1.5, borderColor: Colors.border },
+  inputMultiline: { height: 120, paddingTop: Spacing.md, textAlignVertical: 'top' },
+  fieldError: { color: Colors.red, fontSize: 13 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  chip: {
+    minHeight: 44,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    backgroundColor: Colors.card,
+    justifyContent: 'center',
+  },
+  chipActive: { backgroundColor: Colors.navy, borderColor: Colors.navy },
+  chipText: { color: Colors.text, fontWeight: '600', fontSize: 14 },
   message: { textAlign: 'center', color: Colors.textMuted, marginTop: Spacing.xl },
 });
