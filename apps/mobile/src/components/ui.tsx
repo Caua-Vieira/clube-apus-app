@@ -43,9 +43,9 @@ export function Button({
         pressed && { opacity: 0.8 },
       ]}>
       {loading ? (
-        <ActivityIndicator color={primary ? Colors.navy : Colors.textLight} />
+        <ActivityIndicator color={Colors.navy} />
       ) : (
-        <Text style={[styles.buttonText, { color: primary ? Colors.navy : Colors.textLight }]}>{title}</Text>
+        <Text style={[styles.buttonText, { color: Colors.navy }]}>{title}</Text>
       )}
     </Pressable>
   );

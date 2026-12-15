@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AccessCodeSchema } from '@apus/shared';
 
 import { Header } from '@/components/header';
@@ -48,7 +48,7 @@ export default function AccessCodeScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView style={{ backgroundColor: Colors.paper }} keyboardShouldPersistTaps="handled">
         <Header withBack overline="PAINEL DA DIREÇÃO" title="Código do clube" />
         <View style={styles.content}>

@@ -1,7 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Announcement, Event } from '@apus/shared';
 
+import { useConfirm } from '@/components/confirm-dialog/use-confirm';
 import { Header } from '@/components/header';
 import { Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -10,10 +12,21 @@ import { dateTime, daysUntil, relativeTime } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 
 export default function Home() {
-  const { session } = useSession();
+  const { session, signOut } = useSession();
+  const confirm = useConfirm();
   const events = useFetch<Event[]>('/events');
   const announcements = useFetch<Announcement[]>('/announcements');
   const next = events.data?.[0];
+
+  async function confirmSignOut() {
+    const ok = await confirm({
+      title: 'Sair do app?',
+      message: 'Para entrar de novo, você vai precisar do código do clube ou do login da direção.',
+      confirmLabel: 'Sair',
+      icon: 'log-out-outline',
+    });
+    if (ok) await signOut();
+  }
 
   const refresh = () => {
     void events.reload();
@@ -24,7 +37,19 @@ export default function Home() {
     <ScrollView
       style={{ backgroundColor: Colors.paper }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}>
-      <Header withLogo overline="CLUBE APUS" title="Olá, família!">
+      <Header
+        withLogo
+        overline="CLUBE APUS"
+        title="Olá, família!"
+        action={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sair do app"
+            onPress={confirmSignOut}
+            style={styles.signOut}>
+            <Ionicons name="log-out-outline" size={22} color={Colors.textLight} />
+          </Pressable>
+        }>
         {session?.role === 'leadership' && (
           <Link href="/leadership" style={styles.leadershipLink}>
             Abrir painel da direção ›
@@ -71,6 +96,14 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  signOut: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: Colors.navy2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: { padding: Spacing.xl, gap: Spacing.md },
   leadershipLink: { color: Colors.yellow, fontWeight: '700', marginTop: Spacing.sm, paddingVertical: Spacing.xs },
   highlight: { backgroundColor: Colors.yellow, borderRadius: Radius.lg, padding: Spacing.lg, gap: 6, marginBottom: Spacing.sm },
