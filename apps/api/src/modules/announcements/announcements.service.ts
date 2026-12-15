@@ -1,0 +1,50 @@
+import type { Announcement as AnnouncementDTO } from '@apus/shared';
+import { AnnouncementInputSchema } from '@apus/shared';
+import type { z } from 'zod';
+
+import { AppDataSource } from '../../database/data-source';
+import { Announcement } from '../../entities/Announcement';
+import { HttpError } from '../../middlewares/errors';
+
+type ValidAnnouncementInput = z.output<typeof AnnouncementInputSchema>;
+
+const repo = () => AppDataSource.getRepository(Announcement);
+
+function toDTO(a: Announcement): AnnouncementDTO {
+  return {
+    id: a.id,
+    title: a.title,
+    message: a.message,
+    priority: a.priority,
+    author: a.author?.name ?? 'Direção',
+    createdAt: a.createdAt.toISOString(),
+  };
+}
+
+export async function list(limit = 30): Promise<AnnouncementDTO[]> {
+  const announcements = await repo().find({
+    relations: { author: true },
+    order: { createdAt: 'DESC' },
+    take: limit,
+  });
+  return announcements.map(toDTO);
+}
+
+export async function create(input: ValidAnnouncementInput, authorId: string): Promise<AnnouncementDTO> {
+  const announcement = await repo().save(
+    repo().create({
+      title: input.title,
+      message: input.message,
+      priority: input.priority,
+      authorId,
+    }),
+  );
+  // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
+  const saved = await repo().findOneOrFail({ where: { id: announcement.id }, relations: { author: true } });
+  return toDTO(saved);
+}
+
+export async function remove(id: string): Promise<void> {
+  const { affected } = await repo().delete({ id });
+  if (!affected) throw new HttpError(404, 'Aviso não encontrado');
+}

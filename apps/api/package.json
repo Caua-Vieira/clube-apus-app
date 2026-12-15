@@ -12,8 +12,8 @@
     "migration:run": "tsx src/database/cli.ts migration:run -d src/database/data-source.ts",
     "migration:revert": "tsx src/database/cli.ts migration:revert -d src/database/data-source.ts",
     "migration:run:prod": "node dist/database/cli.js migration:run -d dist/database/data-source.js",
-    "seed:direcao": "tsx src/scripts/criar-usuario-direcao.ts",
-    "codigo:definir": "tsx src/scripts/definir-codigo-clube.ts"
+    "seed:leadership": "tsx src/scripts/create-leadership-user.ts",
+    "club:set-code": "tsx src/scripts/set-club-code.ts"
   },
   "dependencies": {
     "@apus/shared": "*",

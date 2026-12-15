@@ -1,84 +1,86 @@
 import { Link } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { Aviso, Evento } from '@apus/shared';
+import type { Announcement, Event } from '@apus/shared';
 
-import { Cabecalho } from '@/components/cabecalho';
-import { Cartao, Estado, Titulo } from '@/components/ui';
-import { Cores, Espaco, Raio } from '@/constants/tema';
-import { useBusca } from '@/hooks/use-busca';
-import { dataHora, diasAte, relativo } from '@/lib/datas';
-import { useSessao } from '@/lib/sessao';
+import { Header } from '@/components/header';
+import { Card, SectionTitle, Status } from '@/components/ui';
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useFetch } from '@/hooks/use-fetch';
+import { dateTime, daysUntil, relativeTime } from '@/lib/dates';
+import { useSession } from '@/lib/session';
 
-export default function Inicio() {
-  const { sessao } = useSessao();
-  const eventos = useBusca<Evento[]>('/eventos');
-  const avisos = useBusca<Aviso[]>('/avisos');
-  const proximo = eventos.dados?.[0];
+export default function Home() {
+  const { session } = useSession();
+  const events = useFetch<Event[]>('/events');
+  const announcements = useFetch<Announcement[]>('/announcements');
+  const next = events.data?.[0];
 
-  const atualizar = () => {
-    void eventos.recarregar();
-    void avisos.recarregar();
+  const refresh = () => {
+    void events.reload();
+    void announcements.reload();
   };
 
   return (
     <ScrollView
-      style={{ backgroundColor: Cores.papel }}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={atualizar} />}>
-      <Cabecalho comLogo sobretitulo="CLUBE APUS" titulo="Olá, família!">
-        {sessao?.perfil === 'direcao' && (
-          <Link href="/direcao" style={estilos.linkDirecao}>
+      style={{ backgroundColor: Colors.paper }}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}>
+      <Header withLogo overline="CLUBE APUS" title="Olá, família!">
+        {session?.role === 'leadership' && (
+          <Link href="/leadership" style={styles.leadershipLink}>
             Abrir painel da direção ›
           </Link>
         )}
-      </Cabecalho>
+      </Header>
 
-      <View style={estilos.conteudo}>
-        {proximo && (
-          <Link href={{ pathname: '/evento/[id]', params: { id: proximo.id } }} asChild>
-            <Pressable accessibilityRole="link" style={estilos.destaque}>
-              <Text style={estilos.destaqueRotulo}>PRÓXIMO EVENTO</Text>
-              <Text style={estilos.destaqueTitulo}>{proximo.titulo}</Text>
-              <Text style={estilos.destaqueInfo}>
-                {[dataHora(proximo.inicio), proximo.local].filter(Boolean).join(' · ')}
+      <View style={styles.content}>
+        {next && (
+          <Link href={{ pathname: '/event/[id]', params: { id: next.id } }} asChild>
+            <Pressable accessibilityRole="link" style={styles.highlight}>
+              <Text style={styles.highlightLabel}>PRÓXIMO EVENTO</Text>
+              <Text style={styles.highlightTitle}>{next.title}</Text>
+              <Text style={styles.highlightInfo}>
+                {[dateTime(next.startsAt), next.location].filter(Boolean).join(' · ')}
               </Text>
-              <Text style={estilos.destaqueContagem}>
-                {diasAte(proximo.inicio) <= 0 ? 'É hoje!' : `Faltam ${diasAte(proximo.inicio)} dias`}
+              <Text style={styles.highlightCountdown}>
+                {daysUntil(next.startsAt) <= 0 ? 'É hoje!' : `Faltam ${daysUntil(next.startsAt)} dias`}
               </Text>
             </Pressable>
           </Link>
         )}
 
-        <Titulo>Avisos do clube</Titulo>
-        <Estado
-          carregando={avisos.carregando && !avisos.dados}
-          erro={avisos.erro}
-          vazio={avisos.dados?.length === 0 ? 'Nenhum aviso por enquanto.' : undefined}
+        <SectionTitle>Avisos do clube</SectionTitle>
+        <Status
+          loading={announcements.loading && !announcements.data}
+          error={announcements.error}
+          empty={announcements.data?.length === 0 ? 'Nenhum aviso por enquanto.' : undefined}
         />
-        {avisos.dados?.map((aviso) => (
-          <Cartao key={aviso.id} style={aviso.prioridade === 'importante' ? estilos.importante : undefined}>
-            <Text style={estilos.avisoTitulo}>{aviso.titulo}</Text>
-            <Text style={estilos.avisoTexto}>{aviso.mensagem}</Text>
-            <Text style={estilos.avisoMeta}>
-              {aviso.autor} · {relativo(aviso.criadoEm)}
+        {announcements.data?.map((announcement) => (
+          <Card
+            key={announcement.id}
+            style={announcement.priority === 'important' ? styles.important : undefined}>
+            <Text style={styles.announcementTitle}>{announcement.title}</Text>
+            <Text style={styles.announcementText}>{announcement.message}</Text>
+            <Text style={styles.announcementMeta}>
+              {announcement.author} · {relativeTime(announcement.createdAt)}
             </Text>
-          </Cartao>
+          </Card>
         ))}
       </View>
     </ScrollView>
   );
 }
 
-const estilos = StyleSheet.create({
-  conteudo: { padding: Espaco.xl, gap: Espaco.md },
-  linkDirecao: { color: Cores.amarelo, fontWeight: '700', marginTop: Espaco.sm, paddingVertical: Espaco.xs },
-  destaque: { backgroundColor: Cores.amarelo, borderRadius: Raio.lg, padding: Espaco.lg, gap: 6, marginBottom: Espaco.sm },
-  destaqueRotulo: { fontSize: 11, fontWeight: '800', letterSpacing: 1.8, color: Cores.marinho },
-  destaqueTitulo: { fontSize: 22, fontWeight: '800', color: Cores.marinho },
-  destaqueInfo: { fontSize: 14, color: Cores.marinho },
-  destaqueContagem: {
+const styles = StyleSheet.create({
+  content: { padding: Spacing.xl, gap: Spacing.md },
+  leadershipLink: { color: Colors.yellow, fontWeight: '700', marginTop: Spacing.sm, paddingVertical: Spacing.xs },
+  highlight: { backgroundColor: Colors.yellow, borderRadius: Radius.lg, padding: Spacing.lg, gap: 6, marginBottom: Spacing.sm },
+  highlightLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.8, color: Colors.navy },
+  highlightTitle: { fontSize: 22, fontWeight: '800', color: Colors.navy },
+  highlightInfo: { fontSize: 14, color: Colors.navy },
+  highlightCountdown: {
     alignSelf: 'flex-start',
-    backgroundColor: Cores.marinho,
-    color: Cores.textoClaro,
+    backgroundColor: Colors.navy,
+    color: Colors.textLight,
     fontSize: 12,
     fontWeight: '700',
     borderRadius: 999,
@@ -87,8 +89,8 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 4,
   },
-  importante: { borderColor: Cores.vermelho, borderLeftWidth: 1 },
-  avisoTitulo: { fontSize: 15, fontWeight: '700', color: Cores.texto },
-  avisoTexto: { fontSize: 14, color: Cores.textoSecundario, marginTop: 4, lineHeight: 20 },
-  avisoMeta: { fontSize: 12, color: Cores.textoApagado, marginTop: 8 },
+  important: { borderColor: Colors.red, borderLeftWidth: 1 },
+  announcementTitle: { fontSize: 15, fontWeight: '700', color: Colors.text },
+  announcementText: { fontSize: 14, color: Colors.textSecondary, marginTop: 4, lineHeight: 20 },
+  announcementMeta: { fontSize: 12, color: Colors.textMuted, marginTop: 8 },
 });

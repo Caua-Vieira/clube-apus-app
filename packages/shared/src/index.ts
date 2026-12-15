@@ -4,5 +4,5 @@ import { z } from 'zod';
 z.config(z.locales.ptBR());
 
 export * from './auth';
-export * from './eventos';
-export * from './avisos';
+export * from './events';
+export * from './announcements';

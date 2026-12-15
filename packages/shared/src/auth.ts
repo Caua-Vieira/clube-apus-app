@@ -1,36 +1,33 @@
 import { z } from 'zod';
 
-/** Quem está usando o app: a direção (com login) ou pais e membros (com o código do clube). */
-export const PerfilAcesso = z.enum(['direcao', 'membro']);
-export type PerfilAcesso = z.infer<typeof PerfilAcesso>;
+export const AccessRole = z.enum(['leadership', 'member']);
+export type AccessRole = z.infer<typeof AccessRole>;
 
-/** Login da direção: e-mail e senha. */
-export const LoginDirecaoSchema = z.object({
+export const LeadershipLoginSchema = z.object({
   email: z.email('E-mail inválido').transform((v) => v.trim().toLowerCase()),
-  senha: z.string().min(1, 'Informe a senha'),
+  password: z.string().min(1, 'Informe a senha'),
 });
-export type LoginDirecaoInput = z.infer<typeof LoginDirecaoSchema>;
+export type LeadershipLoginInput = z.infer<typeof LeadershipLoginSchema>;
 
-/** Entrada de pais e membros: só o código divulgado pelo clube. */
-export const EntradaCodigoSchema = z.object({
-  codigo: z
+export const AccessCodeSchema = z.object({
+  code: z
     .string()
     .trim()
     .min(4, 'O código tem pelo menos 4 caracteres')
     .transform((v) => v.toUpperCase()),
 });
-export type EntradaCodigoInput = z.infer<typeof EntradaCodigoSchema>;
+export type AccessCodeInput = z.infer<typeof AccessCodeSchema>;
 
-export interface UsuarioDirecao {
+export interface LeadershipUser {
   id: string;
-  nome: string;
+  name: string;
   email: string;
-  cargo: string;
+  position: string;
 }
 
-export interface SessaoResposta {
+export interface SessionResponse {
   token: string;
-  perfil: PerfilAcesso;
+  role: AccessRole;
   /** Presente só no login da direção. */
-  usuario?: UsuarioDirecao;
+  user?: LeadershipUser;
 }

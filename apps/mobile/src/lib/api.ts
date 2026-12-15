@@ -1,10 +1,7 @@
-/**
- * Cliente HTTP da API. A URL vem de EXPO_PUBLIC_API_URL (arquivo .env do app).
- * No celular, "localhost" é o próprio celular: use o IP do seu PC na rede Wi-Fi.
- */
+// No celular, "localhost" é o próprio celular: use o IP do PC na rede Wi-Fi (.env do app).
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3333';
 
-export class ErroApi extends Error {
+export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
@@ -13,36 +10,37 @@ export class ErroApi extends Error {
   }
 }
 
-let tokenAtual: string | null = null;
-let aoExpirarSessao: (() => void) | null = null;
+let currentToken: string | null = null;
+let onSessionExpired: (() => void) | null = null;
 
-/** Chamado pela sessão: guarda o token e o que fazer quando a API responder 401. */
-export function configurarApi(token: string | null, aoExpirar: () => void) {
-  tokenAtual = token;
-  aoExpirarSessao = aoExpirar;
+export function configureApi(token: string | null, onExpired: () => void) {
+  currentToken = token;
+  onSessionExpired = onExpired;
 }
 
-export async function api<T>(caminho: string, opcoes: { metodo?: string; corpo?: unknown } = {}): Promise<T> {
-  let resposta: Response;
+export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+  const sentToken = currentToken;
+  let response: Response;
   try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
-      method: opcoes.metodo ?? 'GET',
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? 'GET',
       headers: {
         'Content-Type': 'application/json',
-        ...(tokenAtual ? { Authorization: `Bearer ${tokenAtual}` } : {}),
+        ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
       },
-      body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ErroApi(0, 'Sem conexão com o servidor. Verifique sua internet.');
+    throw new ApiError(0, 'Sem conexão com o servidor. Verifique sua internet.');
   }
 
-  if (resposta.status === 204) return undefined as T;
+  if (response.status === 204) return undefined as T;
 
-  const dados = await resposta.json().catch(() => ({}));
-  if (!resposta.ok) {
-    if (resposta.status === 401 && tokenAtual) aoExpirarSessao?.();
-    throw new ErroApi(resposta.status, dados.erro ?? 'Algo deu errado. Tente novamente.');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    // Só derruba a sessão se esta requisição foi com o token atual e ele foi recusado.
+    if (response.status === 401 && sentToken && sentToken === currentToken) onSessionExpired?.();
+    throw new ApiError(response.status, data.error ?? 'Algo deu errado. Tente novamente.');
   }
-  return dados as T;
+  return data as T;
 }

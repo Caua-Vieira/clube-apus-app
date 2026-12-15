@@ -29,8 +29,8 @@ cp apps/api/.env.example apps/api/.env       # e ajuste DATABASE_URL e JWT_SECRE
 cp apps/mobile/.env.example apps/mobile/.env # e coloque o IP do seu PC
 
 npm run migration:run -w @apus/api           # cria as tabelas
-npm run codigo:definir -w @apus/api -- APUS2027
-npm run seed:direcao -w @apus/api -- --nome "Cauã" --email voce@exemplo.com --cargo "Diretor" --senha "uma-senha-forte"
+npm run club:set-code -w @apus/api -- APUS2027
+npm run seed:leadership -w @apus/api -- --name "Cauã" --email voce@exemplo.com --position "Diretor" --password "uma-senha-forte"
 ```
 
 ## Dia a dia
@@ -72,4 +72,4 @@ npm run typecheck    # shared, API e app
 ## Fluxo de trabalho
 
 - `main` sempre estável.
-- Cada funcionalidade numa branch (`feat/...`, `fix/...`) com pull request para a `main`.
+- Cada funcionalidade numa branch (`feat/...`, `fix/...`, `refactor/...`) com pull request para a `main`.

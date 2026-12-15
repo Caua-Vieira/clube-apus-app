@@ -10,84 +10,84 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { Cores, Espaco, Raio } from '@/constants/tema';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 
-export function Cartao({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[estilos.cartao, style]}>{children}</View>;
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
-export function Titulo({ children }: { children: ReactNode }) {
-  return <Text style={estilos.titulo}>{children}</Text>;
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <Text style={styles.sectionTitle}>{children}</Text>;
 }
 
-export function Botao({
-  titulo,
+export function Button({
+  title,
   onPress,
-  variante = 'primario',
-  carregando = false,
+  variant = 'primary',
+  loading = false,
 }: {
-  titulo: string;
+  title: string;
   onPress: () => void;
-  variante?: 'primario' | 'contorno';
-  carregando?: boolean;
+  variant?: 'primary' | 'outline';
+  loading?: boolean;
 }) {
-  const primario = variante === 'primario';
+  const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      disabled={carregando}
+      disabled={loading}
       style={({ pressed }) => [
-        estilos.botao,
-        primario ? estilos.botaoPrimario : estilos.botaoContorno,
+        styles.button,
+        primary ? styles.buttonPrimary : styles.buttonOutline,
         pressed && { opacity: 0.8 },
       ]}>
-      {carregando ? (
-        <ActivityIndicator color={primario ? Cores.marinho : Cores.textoClaro} />
+      {loading ? (
+        <ActivityIndicator color={primary ? Colors.navy : Colors.textLight} />
       ) : (
-        <Text style={[estilos.botaoTexto, { color: primario ? Cores.marinho : Cores.textoClaro }]}>{titulo}</Text>
+        <Text style={[styles.buttonText, { color: primary ? Colors.navy : Colors.textLight }]}>{title}</Text>
       )}
     </Pressable>
   );
 }
 
-export function Campo({ rotulo, ...props }: TextInputProps & { rotulo: string }) {
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={{ gap: 6 }}>
-      <Text style={estilos.rotulo}>{rotulo}</Text>
-      <TextInput placeholderTextColor={Cores.textoApagado} style={estilos.campo} {...props} />
+      <Text style={styles.label}>{label}</Text>
+      <TextInput placeholderTextColor={Colors.textMuted} style={styles.input} {...props} />
     </View>
   );
 }
 
-export function Estado({ carregando, erro, vazio }: { carregando: boolean; erro: string | null; vazio?: string }) {
-  if (carregando) return <ActivityIndicator color={Cores.azul} style={{ marginTop: Espaco.xl }} />;
-  if (erro) return <Text style={[estilos.aviso, { color: Cores.vermelho }]}>{erro}</Text>;
-  if (vazio) return <Text style={estilos.aviso}>{vazio}</Text>;
+export function Status({ loading, error, empty }: { loading: boolean; error: string | null; empty?: string }) {
+  if (loading) return <ActivityIndicator color={Colors.blue} style={{ marginTop: Spacing.xl }} />;
+  if (error) return <Text style={[styles.message, { color: Colors.red }]}>{error}</Text>;
+  if (empty) return <Text style={styles.message}>{empty}</Text>;
   return null;
 }
 
-const estilos = StyleSheet.create({
-  cartao: {
-    backgroundColor: Cores.cartao,
-    borderColor: Cores.borda,
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: Colors.card,
+    borderColor: Colors.border,
     borderWidth: 1,
-    borderRadius: Raio.md,
-    padding: Espaco.lg,
+    borderRadius: Radius.md,
+    padding: Spacing.lg,
   },
-  titulo: { fontSize: 17, fontWeight: '700', color: Cores.texto },
-  botao: { height: 54, borderRadius: Raio.md, alignItems: 'center', justifyContent: 'center' },
-  botaoPrimario: { backgroundColor: Cores.amarelo },
-  botaoContorno: { borderWidth: 2, borderColor: Cores.marinhoBorda },
-  botaoTexto: { fontSize: 16, fontWeight: '700' },
-  rotulo: { fontSize: 13, fontWeight: '600', color: Cores.textoClaroSuave },
-  campo: {
+  sectionTitle: { fontSize: 17, fontWeight: '700', color: Colors.text },
+  button: { height: 54, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  buttonPrimary: { backgroundColor: Colors.yellow },
+  buttonOutline: { borderWidth: 2, borderColor: Colors.navyBorder },
+  buttonText: { fontSize: 16, fontWeight: '700' },
+  label: { fontSize: 13, fontWeight: '600', color: Colors.textLightSoft },
+  input: {
     height: 52,
-    borderRadius: Raio.sm,
-    backgroundColor: Cores.cartao,
-    paddingHorizontal: Espaco.lg,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.card,
+    paddingHorizontal: Spacing.lg,
     fontSize: 16,
-    color: Cores.texto,
+    color: Colors.text,
   },
-  aviso: { textAlign: 'center', color: Cores.textoApagado, marginTop: Espaco.xl },
+  message: { textAlign: 'center', color: Colors.textMuted, marginTop: Spacing.xl },
 });
