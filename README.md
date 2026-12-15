@@ -62,6 +62,17 @@ A direção edita pelo painel os contatos da aba Contato (nome, cargo, WhatsApp 
 
 As fotos ficam no próprio Postgres (tabela `media`): são poucas e o app reduz cada uma para no máximo 1080 px antes de enviar. Trocar ou remover uma foto apaga a antiga. PDFs e arquivos maiores vão para o storage na feature de anexos.
 
+## Ficha digital (cadastro e ficha médica)
+
+- O responsável abre **Ficha do desbravador** na tela inicial e preenche em 3 etapas: Ficha de Cadastro, Ficha Médica e assinatura com o dedo.
+- Os campos das duas fichas estão descritos em um só lugar, `packages/shared/src/registration.ts`. O app desenha o formulário, a API valida e o PDF é montado a partir dessa lista. Para mudar um campo, edite só lá.
+- A assinatura é guardada como traços (pontos), não como imagem: funciona igual no celular e na web e o PDF desenha direto.
+- A secretaria (login da direção) vê **Fichas** no painel: baixa o PDF (cadastro + médica), marca como lançada no SGC e apaga.
+- O PDF é gerado na hora pela API (`pdfkit`), então nenhum arquivo fica guardado.
+- **Privacidade (LGPD):** as fichas têm dados pessoais e de saúde de menores. Só a direção lê (`/registrations` GET, PDF, status e DELETE são `leadershipOnly`), e o ideal é apagar a ficha depois de lançar no SGC.
+- Rotas: `POST /registrations` (qualquer login), `GET /registrations`, `GET /registrations/:id/pdf`, `PUT /registrations/:id/status`, `DELETE /registrations/:id`.
+- Depois de atualizar o código: `npm run migration:run -w @apus/api`.
+
 ## Verificação
 
 ```bash

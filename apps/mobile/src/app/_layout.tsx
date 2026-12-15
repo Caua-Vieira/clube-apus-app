@@ -29,6 +29,7 @@ function Navigation() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="event/[id]" />
+        <Stack.Screen name="registration" />
       </Stack.Protected>
 
       <Stack.Protected guard={session?.role === 'leadership'}>

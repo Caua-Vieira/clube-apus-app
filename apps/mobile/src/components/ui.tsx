@@ -85,11 +85,13 @@ export function ChoiceChips<T extends string>({
   options,
   value,
   onChange,
+  error,
 }: {
   label: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  error?: string;
 }) {
   return (
     <View style={{ gap: 6 }}>
@@ -109,6 +111,43 @@ export function ChoiceChips<T extends string>({
           );
         })}
       </View>
+      {error && <Text style={styles.fieldError}>{error}</Text>}
+    </View>
+  );
+}
+
+export function MultiChips({
+  label,
+  options,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  options: string[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  error?: string;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={[styles.label, { color: Colors.text }]}>{label}</Text>
+      <View style={styles.chips}>
+        {options.map((option) => {
+          const active = value.includes(option);
+          return (
+            <Pressable
+              key={option}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: active }}
+              onPress={() => onChange(active ? value.filter((v) => v !== option) : [...value, option])}
+              style={[styles.chip, active && styles.chipActive]}>
+              <Text style={[styles.chipText, active && { color: Colors.textLight }]}>{option}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {error && <Text style={styles.fieldError}>{error}</Text>}
     </View>
   );
 }
