@@ -11,12 +11,14 @@ export function Header({
   title,
   withLogo = false,
   withBack = false,
+  action,
   children,
 }: {
   overline: string;
   title: string;
   withLogo?: boolean;
   withBack?: boolean;
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   const { top } = useSafeAreaInsets();
@@ -39,6 +41,7 @@ export function Header({
           <Text style={styles.overline}>{overline}</Text>
           <Text style={styles.title}>{title}</Text>
         </View>
+        {action}
       </View>
       {children}
     </View>

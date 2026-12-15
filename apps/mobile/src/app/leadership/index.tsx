@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EVENT_TYPE_LABEL, type Announcement, type Event } from '@apus/shared';
 
+import { useConfirm } from '@/components/confirm-dialog/use-confirm';
 import { Header } from '@/components/header';
 import { Button, Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -14,6 +15,7 @@ import { useSession } from '@/lib/session';
 
 export default function LeadershipPanel() {
   const { session, signOut } = useSession();
+  const confirm = useConfirm();
   const accessCode = useFetch<{ code: string | null }>('/club/access-code');
   const announcements = useFetch<Announcement[]>('/announcements');
   const events = useFetch<Event[]>('/events');
@@ -27,19 +29,28 @@ export default function LeadershipPanel() {
   // Volta dos formulários com a lista já atualizada.
   useFocusEffect(reloadAll);
 
-  function confirmDelete(kind: 'aviso' | 'evento', title: string, path: string, onDone: () => void) {
-    Alert.alert(`Apagar ${kind}?`, `"${title}" some do app para todos.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Apagar',
-        style: 'destructive',
-        onPress: () => {
-          api(path, { method: 'DELETE' })
-            .then(onDone)
-            .catch((e) => Alert.alert('Não foi possível apagar', e instanceof Error ? e.message : undefined));
-        },
-      },
-    ]);
+  async function confirmDelete(kind: 'aviso' | 'evento', title: string, path: string, onDone: () => void) {
+    const ok = await confirm({
+      title: `Apagar ${kind}?`,
+      message: `"${title}" some do app para todos.`,
+      confirmLabel: 'Apagar',
+      danger: true,
+      icon: 'trash-outline',
+    });
+    if (!ok) return;
+    api(path, { method: 'DELETE' })
+      .then(onDone)
+      .catch((e) => Alert.alert('Não foi possível apagar', e instanceof Error ? e.message : undefined));
+  }
+
+  async function confirmSignOut() {
+    const ok = await confirm({
+      title: 'Sair da conta?',
+      message: 'Para voltar ao painel, você vai precisar entrar com e-mail e senha.',
+      confirmLabel: 'Sair',
+      icon: 'log-out-outline',
+    });
+    if (ok) await signOut();
   }
 
   return (
@@ -96,7 +107,7 @@ export default function LeadershipPanel() {
 
         <View style={styles.footer}>
           <Button title="Voltar ao app" onPress={() => router.back()} />
-          <Button title="Sair da conta" variant="outline" onPress={signOut} />
+          <Button title="Sair da conta" variant="outline" onPress={confirmSignOut} />
         </View>
       </View>
     </ScrollView>
@@ -116,7 +127,7 @@ function ActionButton({
 }) {
   return (
     <Link href={href} asChild>
-      <Pressable accessibilityRole="button" style={[styles.action, primary && { backgroundColor: Colors.yellow }]}>
+      <Pressable accessibilityRole="button" style={StyleSheet.flatten([styles.action, primary && { backgroundColor: Colors.yellow }])}>
         <Ionicons name={icon} size={24} color={primary ? Colors.navy : Colors.blue} />
         <Text style={styles.actionText}>{label}</Text>
       </Pressable>

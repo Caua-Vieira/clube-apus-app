@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EVENT_TYPE_LABEL, EventInputSchema, EventType, type Event } from '@apus/shared';
 
 import { Header } from '@/components/header';
@@ -86,7 +86,7 @@ export default function EventForm() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView style={{ backgroundColor: Colors.paper }} keyboardShouldPersistTaps="handled">
         <Header withBack overline="PAINEL DA DIREÇÃO" title={editing ? 'Editar evento' : 'Novo evento'} />
         <View style={styles.content}>

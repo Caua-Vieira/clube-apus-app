@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { ConfirmProvider } from '@/components/confirm-dialog/confirm-provider';
 import { Colors } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/lib/session';
 
@@ -40,8 +41,10 @@ function Navigation() {
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <StatusBar style="light" />
-      <Navigation />
+      <ConfirmProvider>
+        <StatusBar style="light" />
+        <Navigation />
+      </ConfirmProvider>
     </SessionProvider>
   );
 }
