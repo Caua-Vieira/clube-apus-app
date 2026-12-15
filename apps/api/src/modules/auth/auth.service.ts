@@ -10,7 +10,7 @@ import type { TokenPayload } from '../../middlewares/authenticate';
 import { validateAccessCode } from '../club/club.service';
 
 const LEADERSHIP_TTL = '7d';
-// Parents shouldn't have to type the code all the time; changing the code already revokes sessions.
+// Pais não devem precisar digitar o código toda hora; trocar o código já derruba as sessões.
 const MEMBER_TTL = '180d';
 
 function sign(payload: TokenPayload, expiresIn: string): string {
@@ -24,7 +24,7 @@ export async function loginLeadership(email: string, password: string): Promise<
     .where('u.email = :email AND u.active = true', { email })
     .getOne();
 
-  // Same message for wrong email or password, so we don't reveal which emails exist.
+  // Mesma mensagem para e-mail ou senha errados, para não revelar quais e-mails existem.
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new HttpError(401, 'E-mail ou senha incorretos');
   }

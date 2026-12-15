@@ -15,24 +15,21 @@ function Navigation() {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
 
-  // Keep the splash screen up while the saved session is read from the device.
+  // Mantém a splash enquanto lê a sessão salva no aparelho.
   if (loading) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.paper } }}>
-      {/* Signed out: enter with the club code, or leadership login */}
       <Stack.Protected guard={!session}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="leadership-login" />
       </Stack.Protected>
 
-      {/* Signed in (parents, members or leadership) */}
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="event/[id]" />
       </Stack.Protected>
 
-      {/* Leadership only */}
       <Stack.Protected guard={session?.role === 'leadership'}>
         <Stack.Screen name="leadership" />
       </Stack.Protected>

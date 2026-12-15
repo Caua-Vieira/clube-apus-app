@@ -1,9 +1,5 @@
-/**
- * Creates a leadership user (or resets their password). There is intentionally no sign-up screen.
- *
- * Usage:
- *   npm run seed:leadership -w @apus/api -- --name "Cauã" --email you@example.com --position "Diretor" --password "..."
- */
+// Cria (ou atualiza a senha de) um usuário da direção. Não existe tela de cadastro de propósito.
+// Uso: npm run seed:leadership -w @apus/api -- --name "Cauã" --email voce@exemplo.com --position "Diretor" --password "..."
 import 'reflect-metadata';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
@@ -43,7 +39,7 @@ async function main() {
   });
   await repo.save(user);
 
-  console.log(`${existing ? 'Updated' : 'Created'}: ${user.name} <${user.email}> (${user.position})`);
+  console.log(`${existing ? 'Atualizado' : 'Criado'}: ${user.name} <${user.email}> (${user.position})`);
   await AppDataSource.destroy();
 }
 

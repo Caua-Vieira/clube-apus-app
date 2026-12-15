@@ -1,7 +1,3 @@
-/**
- * Runs the TypeORM CLI (migrations) with TypeScript support via tsx, without
- * depending on the node_modules path (which lives at the repo root in the monorepo).
- * Arguments are forwarded: tsx src/database/cli.ts migration:run -d ...
- */
+// Roda o CLI do TypeORM via tsx sem depender do caminho do node_modules, que no monorepo fica na raiz.
 import 'reflect-metadata';
 require('typeorm/cli.js');

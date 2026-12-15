@@ -1,8 +1,4 @@
-/**
- * Key/value storage for the session.
- * On devices it uses SecureStore (encrypted); SecureStore doesn't exist on web,
- * so there it falls back to the browser's localStorage.
- */
+// O SecureStore não existe na web; lá cai para o localStorage.
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 

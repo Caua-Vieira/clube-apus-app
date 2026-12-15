@@ -16,7 +16,6 @@ export const AppDataSource = new DataSource({
   ssl: useSsl ? { rejectUnauthorized: false } : false,
   entities: [LeadershipUser, Event, EventAttachment, Announcement, ClubSettings],
   migrations: [__dirname + '/migrations/*.{ts,js}'],
-  // The schema only changes through migrations, never automatically.
   synchronize: false,
   logging: env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
 });

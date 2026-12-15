@@ -4,10 +4,6 @@ import { Header } from '@/components/header';
 import { Card, SectionTitle } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 
-/**
- * Static content for now. Later it can come from the API, so leadership can
- * update it without shipping a new app version.
- */
 export default function About() {
   return (
     <ScrollView style={{ backgroundColor: Colors.paper }}>

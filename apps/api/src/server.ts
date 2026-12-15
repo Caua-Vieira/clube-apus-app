@@ -8,13 +8,13 @@ async function start() {
   await AppDataSource.initialize();
 
   const app = createApp();
-  // Bind to 0.0.0.0 so a phone on the same Wi-Fi can reach the API running on the PC.
+  // 0.0.0.0 para o celular na mesma rede Wi-Fi conseguir chamar a API no PC.
   app.listen(env.PORT, '0.0.0.0', () => {
-    console.log(`Clube APUS API listening on port ${env.PORT}`);
+    console.log(`API do Clube APUS rodando na porta ${env.PORT}`);
   });
 }
 
 start().catch((error) => {
-  console.error('Failed to start the API:', error);
+  console.error('Falha ao iniciar a API:', error);
   process.exit(1);
 });

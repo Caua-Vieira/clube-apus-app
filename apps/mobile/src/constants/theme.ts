@@ -1,4 +1,3 @@
-/** Clube APUS brand colors and sizes (same as the prototype). */
 export const Colors = {
   navy: '#0D1F4F',
   navy2: '#1B2E66',

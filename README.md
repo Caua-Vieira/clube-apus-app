@@ -1,93 +1,75 @@
-# Clube APUS App
+# App do Clube APUS
 
-App for the APUS Pathfinder Club (São Roque/SP, Brazil): schedule, announcements with push notifications, digital registration form, contacts and club information.
+Aplicativo do Clube de Desbravadores APUS (São Roque/SP): agenda, avisos com notificação, ficha de cadastro digital, contato e informações do clube.
 
-## Structure
+## Estrutura
 
 ```
 apps/
   mobile/   App (Expo + React Native + Expo Router)
   api/      API (Express + TypeORM + PostgreSQL)
 packages/
-  shared/   Types and Zod schemas used by both the app and the API
+  shared/   Tipos e schemas Zod usados pelo app e pela API
 ```
 
-`apps/mobile` and `apps/api` never import from each other, only from `@apus/shared`.
+`apps/mobile` e `apps/api` não importam nada um do outro, só do `@apus/shared`.
 
-## Conventions
+## Pré-requisitos
 
-- **Code is in English:** folders, files, identifiers, database tables/columns, API routes, app routes, comments and commits.
-- **User-facing text is in Portuguese:** screen copy, API error messages shown in the app, and Zod validation messages.
-- Database naming: plural `snake_case` tables (`leadership_users`), `snake_case` columns (`starts_at`).
+- Node 22 (veja `.nvmrc`)
+- PostgreSQL local para desenvolvimento (ou um banco de teste no Neon)
+- App **Expo Go** no celular
 
-Domain glossary:
-
-| Portuguese | Code |
-|---|---|
-| Direção / diretoria | `leadership` |
-| Membro, pais | `member` |
-| Código do clube | `accessCode` |
-| Evento / reunião / acampamento | `Event` / `meeting` / `campout` |
-| Aviso | `Announcement` |
-| Anexo | `EventAttachment` |
-| Cargo | `position` |
-
-## Prerequisites
-
-- Node 22 (see `.nvmrc`)
-- Local PostgreSQL for development (or a test database on Neon)
-- **Expo Go** app on your phone
-
-## First run
+## Primeira vez
 
 ```bash
-npm install                      # installs everything and builds @apus/shared
+npm install                      # instala tudo e compila o @apus/shared
 
-cp apps/api/.env.example apps/api/.env       # then set DATABASE_URL and JWT_SECRET
-cp apps/mobile/.env.example apps/mobile/.env # then set your PC's IP
+cp apps/api/.env.example apps/api/.env       # e ajuste DATABASE_URL e JWT_SECRET
+cp apps/mobile/.env.example apps/mobile/.env # e coloque o IP do seu PC
 
-npm run migration:run -w @apus/api           # creates the tables
+npm run migration:run -w @apus/api           # cria as tabelas
 npm run club:set-code -w @apus/api -- APUS2027
-npm run seed:leadership -w @apus/api -- --name "Cauã" --email you@example.com --position "Diretor" --password "a-strong-password"
+npm run seed:leadership -w @apus/api -- --name "Cauã" --email voce@exemplo.com --position "Diretor" --password "uma-senha-forte"
 ```
 
-## Day to day
+## Dia a dia
 
-In two terminals:
+Em dois terminais:
 
 ```bash
-npm run dev:api      # API at http://localhost:3333
-npm run dev:mobile   # starts Expo; scan the QR code with Expo Go
+npm run dev:api      # API em http://localhost:3333
+npm run dev:mobile   # abre o Expo; escaneie o QR code com o Expo Go
 ```
 
-Phone and PC must be on the same Wi-Fi network. If you change `packages/shared`, run `npm run build:shared` (or `npm run dev -w @apus/shared` to rebuild on save).
+Celular e PC precisam estar na mesma rede Wi-Fi. Se mexer no `packages/shared`, rode `npm run build:shared` (ou `npm run dev -w @apus/shared` para compilar automaticamente).
 
 ## Migrations
 
-The schema only changes through migrations (`synchronize` is off).
+O schema muda só por migration (`synchronize` está desligado).
 
 ```bash
-# after changing an entity:
-npm run migration:generate -w @apus/api -- src/database/migrations/ChangeName
+# depois de alterar uma entidade:
+npm run migration:generate -w @apus/api -- src/database/migrations/NomeDaMudanca
 npm run migration:run -w @apus/api
 ```
 
-Entity columns always declare an explicit `type`: `tsx` doesn't emit the decorator metadata TypeORM would use to infer it.
+As colunas das entidades têm sempre o `type` explícito: o `tsx` não emite os metadados de decorator que o TypeORM usaria para adivinhar o tipo.
 
-## Checks
+## Verificação
 
 ```bash
-npm run typecheck    # shared, API and app
+npm run typecheck    # shared, API e app
 ```
 
-## Deploy (API on Render)
+## Deploy (API no Render)
 
 - Root directory: `apps/api`
 - Build: `cd ../.. && npm install && npm run build -w @apus/api`
 - Start: `npm run migration:run:prod && npm start`
-- Variables: `DATABASE_URL` (Neon, with `?sslmode=require`), `JWT_SECRET`, `NODE_ENV=production`
+- Variáveis: `DATABASE_URL` (Neon, com `?sslmode=require`), `JWT_SECRET`, `NODE_ENV=production`
 
-## Workflow
+## Fluxo de trabalho
 
-- `main` is always stable.
-- Each change lives in its own branch (`feat/...`, `fix/...`, `refactor/...`) with a pull request into `main`.
+- `main` sempre estável.
+- Cada funcionalidade numa branch (`feat/...`, `fix/...`, `refactor/...`) com pull request para a `main`.

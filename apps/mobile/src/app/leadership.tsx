@@ -7,10 +7,6 @@ import { Colors, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
 import { useSession } from '@/lib/session';
 
-/**
- * Leadership panel. For now it shows who is signed in and the club access code.
- * Creating announcements and events comes in upcoming branches.
- */
 export default function LeadershipPanel() {
   const { session, signOut } = useSession();
   const accessCode = useFetch<{ code: string | null }>('/club/access-code');

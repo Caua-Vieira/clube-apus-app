@@ -2,7 +2,6 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 
 import { Event } from './Event';
 
-/** PDF or image attached to an event (permission slip, checklist...). The file lives in storage (R2). */
 @Entity('event_attachments')
 export class EventAttachment {
   @PrimaryGeneratedColumn('uuid')
@@ -11,7 +10,6 @@ export class EventAttachment {
   @Column({ type: 'varchar', length: 160 })
   name: string;
 
-  /** Object key in the bucket. The download URL is built from it. */
   @Column({ name: 'storage_key', type: 'varchar', length: 300 })
   storageKey: string;
 

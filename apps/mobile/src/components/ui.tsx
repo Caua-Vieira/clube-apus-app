@@ -60,7 +60,6 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 
-/** Loading spinner, error message or empty-state message (in that order of precedence). */
 export function Status({ loading, error, empty }: { loading: boolean; error: string | null; empty?: string }) {
   if (loading) return <ActivityIndicator color={Colors.blue} style={{ marginTop: Spacing.xl }} />;
   if (error) return <Text style={[styles.message, { color: Colors.red }]}>{error}</Text>;

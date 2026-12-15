@@ -4,8 +4,8 @@ import { HttpError } from '../../middlewares/errors';
 
 const SETTINGS_ID = 1;
 
-// The code version is checked on every member request; keep it in memory instead
-// of hitting the database each time. It is refreshed whenever the code changes.
+// A versão do código é lida em toda requisição de membro; fica em memória para não
+// consultar o banco toda vez. É atualizada quando o código muda.
 let cachedVersion: number | null = null;
 
 async function findSettings(): Promise<ClubSettings | null> {
@@ -20,7 +20,6 @@ export async function currentCodeVersion(): Promise<number> {
   return cachedVersion;
 }
 
-/** Checks the code typed by a parent. Returns the current version to embed in the token. */
 export async function validateAccessCode(code: string): Promise<number> {
   const settings = await findSettings();
   if (!settings) {
@@ -37,7 +36,6 @@ export async function getAccessCode(): Promise<{ code: string | null; updatedAt:
   return { code: settings?.accessCode ?? null, updatedAt: settings?.updatedAt ?? null };
 }
 
-/** Sets or changes the code. Changing it revokes member sessions opened with the old one. */
 export async function setAccessCode(code: string): Promise<void> {
   const repo = AppDataSource.getRepository(ClubSettings);
   const current = await findSettings();

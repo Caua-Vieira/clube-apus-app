@@ -2,7 +2,7 @@
   "name": "@apus/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Types and schemas shared by the app and the API",
+  "description": "Tipos e schemas compartilhados entre o app e a API",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [

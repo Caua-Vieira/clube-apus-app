@@ -8,7 +8,6 @@ export function dayOfMonth(iso: string): string {
   return String(new Date(iso).getDate());
 }
 
-/** E.g. "12 de jan., 02:00" */
 export function dateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
     day: 'numeric',
@@ -18,7 +17,6 @@ export function dateTime(iso: string): string {
   });
 }
 
-/** E.g. "há 2 dias", "hoje" */
 export function relativeTime(iso: string): string {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   if (days <= 0) return 'hoje';
@@ -26,7 +24,6 @@ export function relativeTime(iso: string): string {
   return `há ${days} dias`;
 }
 
-/** Whole days until the date (0 = today). */
 export function daysUntil(iso: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

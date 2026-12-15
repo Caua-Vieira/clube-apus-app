@@ -1,6 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-/** Club leadership member with access to the admin panel (email + password login). */
 @Entity('leadership_users')
 export class LeadershipUser {
   @PrimaryGeneratedColumn('uuid')
@@ -12,7 +11,6 @@ export class LeadershipUser {
   @Column({ type: 'varchar', length: 160, unique: true })
   email: string;
 
-  /** E.g. "Diretor", "Diretora associada", "Secretária". */
   @Column({ type: 'varchar', length: 60 })
   position: string;
 

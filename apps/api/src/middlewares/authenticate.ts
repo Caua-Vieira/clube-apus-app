@@ -30,10 +30,7 @@ function readToken(header: string | undefined): TokenPayload {
   }
 }
 
-/**
- * Requires a valid session for one of the given roles.
- * Member sessions stop working once leadership changes the club access code.
- */
+// Sessões de membro deixam de valer quando a direção troca o código do clube.
 export function authenticate(...roles: AccessRole[]): RequestHandler {
   return async (req, _res, next) => {
     const auth = readToken(req.headers.authorization);
@@ -50,7 +47,5 @@ export function authenticate(...roles: AccessRole[]): RequestHandler {
   };
 }
 
-/** Routes that both parents and leadership can access. */
 export const anySession = authenticate('member', 'leadership');
-/** Leadership-only routes. */
 export const leadershipOnly = authenticate('leadership');

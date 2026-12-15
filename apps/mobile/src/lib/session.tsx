@@ -20,11 +20,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Hand the token to the API client BEFORE updating state: screens that mount with
-  // the new session fire requests in their first effect, and child effects run
-  // before the provider's.
+  // O token vai para o cliente da API ANTES de atualizar o estado: as telas que aparecem
+  // com a nova sessão já fazem requisições no primeiro efeito, e efeitos dos filhos rodam antes.
   const apply = useCallback((next: SessionResponse | null) => {
-    // A 401 on an authenticated request ends the session.
     configureApi(next?.token ?? null, () => {
       configureApi(null, () => {});
       setSession(null);
@@ -44,7 +42,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => persist(null), [persist]);
 
-  // Restore the session saved on the device when the app opens.
   useEffect(() => {
     getItem(STORAGE_KEY)
       .then((saved) => apply(saved ? (JSON.parse(saved) as SessionResponse) : null))

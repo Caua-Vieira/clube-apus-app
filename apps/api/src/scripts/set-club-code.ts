@@ -1,9 +1,4 @@
-/**
- * Sets the club's initial access code (leadership can change it later in the app).
- *
- * Usage:
- *   npm run club:set-code -w @apus/api -- APUS2027
- */
+// Uso: npm run club:set-code -w @apus/api -- APUS2027
 import 'reflect-metadata';
 import { AccessCodeSchema } from '@apus/shared';
 
@@ -14,7 +9,7 @@ async function main() {
   const { code } = AccessCodeSchema.parse({ code: process.argv[2] ?? '' });
   await AppDataSource.initialize();
   await setAccessCode(code);
-  console.log(`Club access code set: ${code}`);
+  console.log(`Código do clube definido: ${code}`);
   await AppDataSource.destroy();
 }
 

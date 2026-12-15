@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Spacing } from '@/constants/theme';
 
-/** Navy band at the top of screens, with a yellow overline. */
 export function Header({
   overline,
   title,
@@ -13,7 +12,6 @@ export function Header({
 }: {
   overline: string;
   title: string;
-  /** Shows the club crest next to the title. */
   withLogo?: boolean;
   children?: ReactNode;
 }) {

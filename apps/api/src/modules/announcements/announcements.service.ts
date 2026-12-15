@@ -21,7 +21,6 @@ function toDTO(a: Announcement): AnnouncementDTO {
   };
 }
 
-/** Most recent announcements first. */
 export async function list(limit = 30): Promise<AnnouncementDTO[]> {
   const announcements = await repo().find({
     relations: { author: true },
@@ -40,7 +39,7 @@ export async function create(input: ValidAnnouncementInput, authorId: string): P
       authorId,
     }),
   );
-  // TODO (notifications branch): if input.notify, send a push to registered devices.
+  // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
   const saved = await repo().findOneOrFail({ where: { id: announcement.id }, relations: { author: true } });
   return toDTO(saved);
 }

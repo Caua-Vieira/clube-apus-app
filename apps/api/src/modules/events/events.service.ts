@@ -20,7 +20,7 @@ export function toDTO(e: Event): EventDTO {
     location: e.location,
     startsAt: e.startsAt.toISOString(),
     endsAt: e.endsAt?.toISOString() ?? null,
-    // Uploading to storage comes in a later step; the URL will be built from the key.
+    // O upload para o storage entra numa próxima etapa; a URL será montada a partir da chave.
     attachments: (e.attachments ?? []).map((a) => ({ id: a.id, name: a.name, url: a.storageKey })),
     createdAt: e.createdAt.toISOString(),
   };
@@ -37,7 +37,6 @@ function fromInput(input: ValidEventInput) {
   };
 }
 
-/** Upcoming events (including ones happening right now), ordered by date. */
 export async function listUpcoming(): Promise<EventDTO[]> {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -59,7 +58,7 @@ export async function findById(id: string): Promise<EventDTO> {
 export async function create(input: ValidEventInput): Promise<EventDTO> {
   const event = repo().create({ ...fromInput(input), attachments: [] });
   await repo().save(event);
-  // TODO (notifications branch): if input.notify, send a push to registered devices.
+  // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
   return toDTO(event);
 }
 

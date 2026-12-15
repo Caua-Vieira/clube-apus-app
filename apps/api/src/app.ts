@@ -22,7 +22,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  // Used by Render to check that the API is up.
+  // Usado pelo Render para saber se a API está de pé.
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });

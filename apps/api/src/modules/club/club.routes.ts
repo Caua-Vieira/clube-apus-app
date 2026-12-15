@@ -7,7 +7,6 @@ import { getAccessCode, setAccessCode } from './club.service';
 
 export const clubRoutes = Router();
 
-// Leadership sees the current code so they can share it with parents.
 clubRoutes.get('/access-code', leadershipOnly, async (_req, res) => {
   res.json(await getAccessCode());
 });

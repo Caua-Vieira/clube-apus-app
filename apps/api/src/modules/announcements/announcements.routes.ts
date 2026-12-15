@@ -14,7 +14,7 @@ announcementsRoutes.get('/', anySession, async (_req, res) => {
 
 announcementsRoutes.post('/', leadershipOnly, validateBody(AnnouncementInputSchema), async (req, res) => {
   const auth = req.auth;
-  if (auth?.role !== 'leadership') throw new Error('Expected a leadership session');
+  if (auth?.role !== 'leadership') throw new Error('Sessão da direção esperada');
   res.status(201).json(await announcements.create(req.body, auth.sub));
 });
 
