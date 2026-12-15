@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,14 @@ export function Header({
   children?: ReactNode;
 }) {
   const { top } = useSafeAreaInsets();
+  const pathname = usePathname();
+
+  // O painel da direção fica empilhado sobre as abas: precisa voltar até elas em vez de abrir outra cópia.
+  function goHome() {
+    if (pathname.startsWith('/leadership')) router.dismissTo('/');
+    else router.navigate('/');
+  }
+
   return (
     <View style={[styles.band, { paddingTop: top + Spacing.lg }]}>
       <View style={styles.row}>
@@ -31,11 +39,9 @@ export function Header({
           </Pressable>
         )}
         {withLogo && (
-          <Image
-            source={require('../../assets/images/logo-apus.png')}
-            style={styles.logo}
-            accessibilityLabel="Escudo do Clube APUS"
-          />
+          <Pressable accessibilityRole="button" accessibilityLabel="Ir para o início" onPress={goHome}>
+            <Image source={require('../../assets/images/logo-apus.png')} style={styles.logo} />
+          </Pressable>
         )}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.overline}>{overline}</Text>

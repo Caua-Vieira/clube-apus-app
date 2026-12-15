@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AboutInputSchema, MAX_ABOUT_PHOTOS, type About } from '@apus/shared';
 
 import { Header } from '@/components/header';
@@ -56,7 +56,7 @@ export default function AboutForm() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView style={{ backgroundColor: Colors.paper }} keyboardShouldPersistTaps="handled">
         <Header withBack overline="PAINEL DA DIREÇÃO" title="Sobre o clube" />
         <View style={styles.content}>
