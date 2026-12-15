@@ -17,7 +17,7 @@ export default function PainelDirecao() {
 
   return (
     <ScrollView style={{ backgroundColor: Cores.papel }}>
-      <Cabecalho sobretitulo="PAINEL DA DIREÇÃO" titulo={`Olá, ${sessao?.usuario?.nome ?? 'direção'}`} />
+      <Cabecalho comLogo sobretitulo="PAINEL DA DIREÇÃO" titulo={`Olá, ${sessao?.usuario?.nome ?? 'direção'}`} />
       <View style={estilos.conteudo}>
         <Cartao>
           <Titulo>Código do clube</Titulo>

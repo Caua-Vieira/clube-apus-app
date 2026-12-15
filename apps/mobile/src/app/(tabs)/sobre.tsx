@@ -11,7 +11,7 @@ import { Cores, Espaco } from '@/constants/tema';
 export default function Sobre() {
   return (
     <ScrollView style={{ backgroundColor: Cores.papel }}>
-      <Cabecalho sobretitulo="SOBRE O CLUBE" titulo="Clube APUS">
+      <Cabecalho comLogo sobretitulo="SOBRE O CLUBE" titulo="Clube APUS">
         <Text style={estilos.sub}>São Roque/SP · Sempre Desbravador</Text>
       </Cabecalho>
       <View style={estilos.conteudo}>
