@@ -24,7 +24,7 @@ export default function Inicio() {
     <ScrollView
       style={{ backgroundColor: Cores.papel }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={atualizar} />}>
-      <Cabecalho sobretitulo="CLUBE APUS" titulo="Olá, família!">
+      <Cabecalho comLogo sobretitulo="CLUBE APUS" titulo="Olá, família!">
         {sessao?.perfil === 'direcao' && (
           <Link href="/direcao" style={estilos.linkDirecao}>
             Abrir painel da direção ›
