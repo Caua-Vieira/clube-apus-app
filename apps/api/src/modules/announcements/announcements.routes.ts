@@ -8,8 +8,14 @@ import * as announcements from './announcements.service';
 
 export const announcementsRoutes = Router();
 
+const idParam = z.uuid('Id inválido');
+
 announcementsRoutes.get('/', anySession, async (_req, res) => {
   res.json(await announcements.list());
+});
+
+announcementsRoutes.get('/:id', anySession, async (req, res) => {
+  res.json(await announcements.findById(idParam.parse(req.params.id)));
 });
 
 announcementsRoutes.post('/', leadershipOnly, validateBody(AnnouncementInputSchema), async (req, res) => {
@@ -18,7 +24,11 @@ announcementsRoutes.post('/', leadershipOnly, validateBody(AnnouncementInputSche
   res.status(201).json(await announcements.create(req.body, auth.sub));
 });
 
+announcementsRoutes.put('/:id', leadershipOnly, validateBody(AnnouncementInputSchema), async (req, res) => {
+  res.json(await announcements.update(idParam.parse(req.params.id), req.body));
+});
+
 announcementsRoutes.delete('/:id', leadershipOnly, async (req, res) => {
-  await announcements.remove(z.uuid('Id inválido').parse(req.params.id));
+  await announcements.remove(idParam.parse(req.params.id));
   res.status(204).end();
 });

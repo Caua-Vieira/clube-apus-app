@@ -1,5 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Spacing } from '@/constants/theme';
@@ -8,17 +10,24 @@ export function Header({
   overline,
   title,
   withLogo = false,
+  withBack = false,
   children,
 }: {
   overline: string;
   title: string;
   withLogo?: boolean;
+  withBack?: boolean;
   children?: ReactNode;
 }) {
   const { top } = useSafeAreaInsets();
   return (
     <View style={[styles.band, { paddingTop: top + Spacing.lg }]}>
       <View style={styles.row}>
+        {withBack && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={() => router.back()} style={styles.back}>
+            <Ionicons name="chevron-back" size={22} color={Colors.textLight} />
+          </Pressable>
+        )}
         {withLogo && (
           <Image
             source={require('../../assets/images/logo-apus.png')}
@@ -40,6 +49,14 @@ const styles = StyleSheet.create({
   band: { backgroundColor: Colors.navy, paddingHorizontal: Spacing.xl, paddingBottom: Spacing.xl, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   logo: { width: 48, height: 48, borderRadius: 12 },
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: Colors.navy2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   overline: { color: Colors.yellow, fontWeight: '700', fontSize: 11, letterSpacing: 2 },
   title: { color: Colors.textLight, fontWeight: '700', fontSize: 22 },
 });
