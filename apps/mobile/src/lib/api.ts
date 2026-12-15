@@ -23,13 +23,14 @@ export function configurarApi(token: string | null, aoExpirar: () => void) {
 }
 
 export async function api<T>(caminho: string, opcoes: { metodo?: string; corpo?: unknown } = {}): Promise<T> {
+  const tokenEnviado = tokenAtual;
   let resposta: Response;
   try {
     resposta = await fetch(`${API_URL}${caminho}`, {
       method: opcoes.metodo ?? 'GET',
       headers: {
         'Content-Type': 'application/json',
-        ...(tokenAtual ? { Authorization: `Bearer ${tokenAtual}` } : {}),
+        ...(tokenEnviado ? { Authorization: `Bearer ${tokenEnviado}` } : {}),
       },
       body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
     });
@@ -41,7 +42,8 @@ export async function api<T>(caminho: string, opcoes: { metodo?: string; corpo?:
 
   const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
-    if (resposta.status === 401 && tokenAtual) aoExpirarSessao?.();
+    // Só derruba a sessão se esta requisição foi com o token atual (e ele foi recusado).
+    if (resposta.status === 401 && tokenEnviado && tokenEnviado === tokenAtual) aoExpirarSessao?.();
     throw new ErroApi(resposta.status, dados.erro ?? 'Algo deu errado. Tente novamente.');
   }
   return dados as T;

@@ -1,5 +1,5 @@
-import * as SecureStore from 'expo-secure-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lerItem, removerItem, salvarItem } from './armazenamento';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SessaoResposta } from '@apus/shared';
 
 import { api, configurarApi } from './api';
@@ -20,26 +20,35 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<SessaoResposta | null>(null);
   const [carregando, setCarregando] = useState(true);
 
-  const salvar = useCallback(async (nova: SessaoResposta | null) => {
-    if (nova) await SecureStore.setItemAsync(CHAVE, JSON.stringify(nova));
-    else await SecureStore.deleteItemAsync(CHAVE);
+  // O token vai para o cliente da API ANTES de atualizar o estado: as telas que
+  // aparecem com a nova sessão já disparam requisições no primeiro efeito, e os
+  // efeitos dos filhos rodam antes dos do provider.
+  const aplicar = useCallback((nova: SessaoResposta | null) => {
+    configurarApi(nova?.token ?? null, () => void sairRef.current());
     setSessao(nova);
   }, []);
 
+  const salvar = useCallback(
+    async (nova: SessaoResposta | null) => {
+      if (nova) await salvarItem(CHAVE, JSON.stringify(nova));
+      else await removerItem(CHAVE);
+      aplicar(nova);
+    },
+    [aplicar],
+  );
+
   const sair = useCallback(() => salvar(null), [salvar]);
+  // Um 401 com token encerra a sessão.
+  const sairRef = useRef(sair);
+  sairRef.current = sair;
 
   // Recupera a sessão salva no aparelho ao abrir o app.
   useEffect(() => {
-    SecureStore.getItemAsync(CHAVE)
-      .then((salva) => setSessao(salva ? (JSON.parse(salva) as SessaoResposta) : null))
-      .catch(() => setSessao(null))
+    lerItem(CHAVE)
+      .then((salva) => aplicar(salva ? (JSON.parse(salva) as SessaoResposta) : null))
+      .catch(() => aplicar(null))
       .finally(() => setCarregando(false));
-  }, []);
-
-  // Mantém o cliente da API com o token atual; um 401 encerra a sessão.
-  useEffect(() => {
-    configurarApi(sessao?.token ?? null, () => void sair());
-  }, [sessao, sair]);
+  }, [aplicar]);
 
   const valor = useMemo<SessaoContexto>(
     () => ({
