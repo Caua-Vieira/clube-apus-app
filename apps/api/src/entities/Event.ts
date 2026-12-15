@@ -35,6 +35,10 @@ export class Event {
   @Column({ name: 'ends_at', type: 'timestamptz', nullable: true })
   endsAt: Date | null;
 
+  // Preenchido quando o lembrete da véspera é enviado, para não mandar duas vezes.
+  @Column({ name: 'reminder_sent_at', type: 'timestamptz', nullable: true })
+  reminderSentAt: Date | null;
+
   @OneToMany(() => EventAttachment, (attachment) => attachment.event, { cascade: true })
   attachments: EventAttachment[];
 

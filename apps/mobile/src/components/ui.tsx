@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -113,6 +114,34 @@ export function ChoiceChips<T extends string>({
   );
 }
 
+export function SwitchRow({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.switchRow}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.label, { color: Colors.text }]}>{label}</Text>
+        {hint && <Text style={styles.switchHint}>{hint}</Text>}
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: Colors.navy, false: Colors.border }}
+        thumbColor={value ? Colors.yellow : Colors.card}
+      />
+    </View>
+  );
+}
+
 export function Status({ loading, error, empty }: { loading: boolean; error: string | null; empty?: string }) {
   if (loading) return <ActivityIndicator color={Colors.blue} style={{ marginTop: Spacing.xl }} />;
   if (error) return <Text style={[styles.message, { color: Colors.red }]}>{error}</Text>;
@@ -157,5 +186,7 @@ const styles = StyleSheet.create({
   },
   chipActive: { backgroundColor: Colors.navy, borderColor: Colors.navy },
   chipText: { color: Colors.text, fontWeight: '600', fontSize: 14 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  switchHint: { fontSize: 13, color: Colors.textMuted },
   message: { textAlign: 'center', color: Colors.textMuted, marginTop: Spacing.xl },
 });

@@ -7,6 +7,14 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL é obrigatória'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres'),
   CORS_ORIGINS: z.string().default(''),
+  // Opcional: só necessário se a segurança reforçada de push estiver ligada no painel do Expo.
+  EXPO_ACCESS_TOKEN: z.string().optional().transform((v) => v || undefined),
+  // Protege as rotas chamadas pelo agendador (GitHub Actions). Sem ele, as rotas ficam desligadas.
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined)
+    .pipe(z.string().min(32, 'CRON_SECRET precisa ter pelo menos 32 caracteres').optional()),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
