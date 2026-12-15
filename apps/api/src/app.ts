@@ -10,6 +10,7 @@ import { clubRoutes } from './modules/club/club.routes';
 import { contactsRoutes } from './modules/contacts/contacts.routes';
 import { eventsRoutes } from './modules/events/events.routes';
 import { mediaRoutes } from './modules/media/media.routes';
+import { registrationsRoutes } from './modules/registrations/registrations.routes';
 
 export function createApp() {
   const app = express();
@@ -24,6 +25,7 @@ export function createApp() {
   );
   // Antes do parser global: o upload de foto tem limite próprio, maior.
   app.use('/media', mediaRoutes);
+  app.use('/registrations', registrationsRoutes);
   app.use(express.json({ limit: '1mb' }));
 
   // Usado pelo Render para saber se a API está de pé.

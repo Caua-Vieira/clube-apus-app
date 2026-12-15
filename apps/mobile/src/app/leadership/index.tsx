@@ -66,6 +66,7 @@ export default function LeadershipPanel() {
           <ActionButton icon="key-outline" label="Código" href="/leadership/access-code" />
           <ActionButton icon="people-outline" label="Contatos" href="/leadership/contacts" />
           <ActionButton icon="information-circle-outline" label="Sobre" href="/leadership/about" />
+          <ActionButton icon="document-text-outline" label="Fichas" href="/leadership/registrations" />
         </View>
 
         <Card>

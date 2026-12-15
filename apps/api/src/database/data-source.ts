@@ -10,6 +10,7 @@ import { Event } from '../entities/Event';
 import { EventAttachment } from '../entities/EventAttachment';
 import { LeadershipUser } from '../entities/LeadershipUser';
 import { Media } from '../entities/Media';
+import { Registration } from '../entities/Registration';
 
 const useSsl = /sslmode=require/.test(env.DATABASE_URL);
 
@@ -17,7 +18,7 @@ export const AppDataSource = new DataSource({
   type: 'postgres',
   url: env.DATABASE_URL,
   ssl: useSsl ? { rejectUnauthorized: false } : false,
-  entities: [LeadershipUser, Event, EventAttachment, Announcement, ClubSettings, Media, Contact, ClubProfile],
+  entities: [LeadershipUser, Event, EventAttachment, Announcement, ClubSettings, Media, Contact, ClubProfile, Registration],
   migrations: [__dirname + '/migrations/*.{ts,js}'],
   synchronize: false,
   logging: env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],

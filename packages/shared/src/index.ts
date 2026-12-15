@@ -7,3 +7,4 @@ export * from './auth';
 export * from './events';
 export * from './announcements';
 export * from './club';
+export * from './registration';

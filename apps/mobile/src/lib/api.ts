@@ -53,3 +53,11 @@ export function mediaSource(id: string) {
     cacheKey: id,
   };
 }
+
+// Endereço e cabeçalho para baixar arquivos protegidos (PDF das fichas).
+export function authorizedRequest(path: string) {
+  return {
+    url: `${API_URL}${path}`,
+    headers: (currentToken ? { Authorization: `Bearer ${currentToken}` } : {}) as Record<string, string>,
+  };
+}
