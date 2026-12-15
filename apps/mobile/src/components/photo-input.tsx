@@ -39,14 +39,21 @@ export function AvatarInput({
 
   return (
     <View style={styles.avatarRow}>
-      <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={photoId ? 'Trocar foto' : 'Escolher foto'}
+        onPress={pick}
+        disabled={uploading}>
         <Avatar name={name || '?'} photoId={photoId} size={88} />
+        <View style={styles.avatarBadge}>
+          <Ionicons name="camera" size={14} color={Colors.textLight} />
+        </View>
         {uploading && (
           <View style={styles.avatarLoading}>
             <ActivityIndicator color={Colors.textLight} />
           </View>
         )}
-      </View>
+      </Pressable>
       <View style={{ gap: Spacing.sm }}>
         <Pressable accessibilityRole="button" onPress={pick} disabled={uploading} style={styles.linkButton}>
           <Ionicons name="image-outline" size={18} color={Colors.blue} />
@@ -115,6 +122,19 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     borderRadius: 44,
     backgroundColor: 'rgba(13,31,79,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Colors.blue,
+    borderWidth: 2,
+    borderColor: Colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
   },

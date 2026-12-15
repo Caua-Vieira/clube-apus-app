@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Field } from '@/components/ui';
@@ -28,37 +28,42 @@ export default function Welcome() {
   return (
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <View style={styles.top}>
-          <Image
-            source={require('../../assets/images/logo-apus.png')}
-            style={styles.logo}
-            accessibilityLabel="Escudo do Clube de Desbravadores APUS"
-          />
-          <Text style={styles.overline}>CLUBE DE DESBRAVADORES</Text>
-          <Text style={styles.name}>APUS</Text>
-          <Text style={styles.description}>
-            Avisos, agenda e a ficha de cadastro, tudo no seu celular.
-          </Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View style={styles.top}>
+            <Image
+              source={require('../../assets/images/logo-apus.png')}
+              style={styles.logo}
+              accessibilityLabel="Escudo do Clube de Desbravadores APUS"
+            />
+            <Text style={styles.overline}>CLUBE DE DESBRAVADORES</Text>
+            <Text style={styles.name}>APUS</Text>
+            <Text style={styles.description}>
+              Avisos, agenda e a ficha de cadastro, tudo no seu celular.
+            </Text>
+          </View>
 
-        <View style={styles.form}>
-          <Field
-            label="Código do clube"
-            placeholder="Peça à direção"
-            autoCapitalize="characters"
-            autoCorrect={false}
-            value={code}
-            onChangeText={setCode}
-            onSubmitEditing={submit}
-            returnKeyType="go"
-          />
-          {error && <Text style={styles.error}>{error}</Text>}
-          <Button title="Entrar no app" onPress={submit} loading={submitting} />
-          <Link href="/leadership-login" style={styles.link}>
-            Acesso da direção
-          </Link>
-          <Text style={styles.motto}>SEMPRE DESBRAVADOR</Text>
-        </View>
+          <View style={styles.form}>
+            <Field
+              label="Código do clube"
+              placeholder="Peça à direção"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              value={code}
+              onChangeText={setCode}
+              onSubmitEditing={submit}
+              returnKeyType="go"
+            />
+            {error && <Text style={styles.error}>{error}</Text>}
+            <Button title="Entrar no app" onPress={submit} loading={submitting} />
+            <Link href="/leadership-login" style={styles.link}>
+              Acesso da direção
+            </Link>
+            <Text style={styles.motto}>SEMPRE DESBRAVADOR</Text>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -66,6 +71,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.navy },
+  scroll: { flexGrow: 1 },
   top: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.xxl, gap: 6 },
   logo: { width: 140, height: 140, borderRadius: 32, borderWidth: 3, borderColor: Colors.navyBorder, marginBottom: 14 },
   overline: { color: Colors.yellow, fontWeight: '700', fontSize: 12, letterSpacing: 2.4 },

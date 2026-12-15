@@ -47,6 +47,8 @@ export default function LeadershipLogin() {
         <Field
           label="Senha"
           secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="current-password"
           value={password}
           onChangeText={setPassword}
