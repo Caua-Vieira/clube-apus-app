@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import { AppDataSource } from '../../database/data-source';
 import { Announcement } from '../../entities/Announcement';
 import { HttpError } from '../../middlewares/errors';
+import { sendToAll } from '../notifications/notifications.service';
 
 type ValidAnnouncementInput = z.output<typeof AnnouncementInputSchema>;
 
@@ -45,7 +46,13 @@ export async function create(input: ValidAnnouncementInput, authorId: string): P
       authorId,
     }),
   );
-  // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
+  if (input.notify) {
+    void sendToAll({
+      title: input.priority === 'important' ? `Importante: ${announcement.title}` : announcement.title,
+      body: preview(announcement.message),
+      data: { kind: 'announcement', announcementId: announcement.id },
+    });
+  }
   const saved = await repo().findOneOrFail({ where: { id: announcement.id }, relations: { author: true } });
   return toDTO(saved);
 }
@@ -62,4 +69,10 @@ export async function update(id: string, input: ValidAnnouncementInput): Promise
 export async function remove(id: string): Promise<void> {
   const { affected } = await repo().delete({ id });
   if (!affected) throw new HttpError(404, 'Aviso não encontrado');
+}
+
+// A notificação mostra só o começo; o texto completo fica no app.
+function preview(message: string): string {
+  const oneLine = message.replace(/\s+/g, ' ').trim();
+  return oneLine.length > 140 ? `${oneLine.slice(0, 137)}...` : oneLine;
 }

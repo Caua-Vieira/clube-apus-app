@@ -6,6 +6,7 @@ import type { z } from 'zod';
 import { AppDataSource } from '../../database/data-source';
 import { Event } from '../../entities/Event';
 import { HttpError } from '../../middlewares/errors';
+import { sendToAll } from '../notifications/notifications.service';
 
 type ValidEventInput = z.output<typeof EventInputSchema>;
 
@@ -58,7 +59,13 @@ export async function findById(id: string): Promise<EventDTO> {
 export async function create(input: ValidEventInput): Promise<EventDTO> {
   const event = repo().create({ ...fromInput(input), attachments: [] });
   await repo().save(event);
-  // TODO (branch de notificações): se input.notify, enviar push aos aparelhos cadastrados.
+  if (input.notify) {
+    void sendToAll({
+      title: `Novo evento: ${event.title}`,
+      body: describeWhen(event),
+      data: { kind: 'event', eventId: event.id },
+    });
+  }
   return toDTO(event);
 }
 
@@ -66,7 +73,10 @@ export async function update(id: string, input: ValidEventInput): Promise<EventD
   const event = await repo().findOne({ where: { id }, relations: { attachments: true } });
   if (!event) throw new HttpError(404, 'Evento não encontrado');
 
+  const previousStart = event.startsAt.getTime();
   Object.assign(event, fromInput(input));
+  // Mudou a data: o lembrete da véspera precisa ser enviado de novo.
+  if (event.startsAt.getTime() !== previousStart) event.reminderSentAt = null;
   await repo().save(event);
   return toDTO(event);
 }
@@ -74,4 +84,18 @@ export async function update(id: string, input: ValidEventInput): Promise<EventD
 export async function remove(id: string): Promise<void> {
   const { affected } = await repo().delete({ id });
   if (!affected) throw new HttpError(404, 'Evento não encontrado');
+}
+
+const dateFormat = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+// Ex.: "12 de janeiro às 02:00 · Parque do Peão"
+function describeWhen(event: Event): string {
+  const when = dateFormat.format(event.startsAt).replace(',', ' às');
+  return [when, event.location].filter(Boolean).join(' · ');
 }

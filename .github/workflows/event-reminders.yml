@@ -1,0 +1,27 @@
+# Lembrete da véspera dos eventos. Roda todo dia às 18h (horário de Brasília).
+# Precisa dos secrets do repositório: API_URL (ex.: https://clube-apus-api.onrender.com) e CRON_SECRET.
+name: Lembretes de evento
+
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar a API
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Configure os secrets API_URL e CRON_SECRET para ativar os lembretes."
+            exit 0
+          fi
+          # O Render gratuito pode estar dormindo: o --retry dá tempo para ele acordar.
+          curl --fail-with-body --silent --show-error \
+            --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST "$API_URL/jobs/event-reminders" \
+            -H "x-cron-secret: $CRON_SECRET"

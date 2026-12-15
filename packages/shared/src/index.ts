@@ -6,3 +6,4 @@ z.config(z.locales.ptBR());
 export * from './auth';
 export * from './events';
 export * from './announcements';
+export * from './devices';

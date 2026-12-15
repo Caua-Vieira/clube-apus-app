@@ -4,7 +4,7 @@ import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react
 import { AnnouncementInputSchema, type Announcement, type AnnouncementPriority } from '@apus/shared';
 
 import { Header } from '@/components/header';
-import { Button, ChoiceChips, Field, Status } from '@/components/ui';
+import { Button, ChoiceChips, Field, Status, SwitchRow } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { fieldErrors } from '@/lib/form';
@@ -21,6 +21,8 @@ export default function AnnouncementForm() {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [priority, setPriority] = useState<AnnouncementPriority>('normal');
+  // Só faz sentido ao publicar; editar não notifica de novo.
+  const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function AnnouncementForm() {
   }, [id]);
 
   async function save() {
-    const parsed = AnnouncementInputSchema.safeParse({ title, message, priority });
+    const parsed = AnnouncementInputSchema.safeParse({ title, message, priority, notify });
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -87,6 +89,14 @@ export default function AnnouncementForm() {
                 maxLength={2000}
               />
               <ChoiceChips label="Prioridade" options={PRIORITIES} value={priority} onChange={setPriority} />
+              {!editing && (
+                <SwitchRow
+                  label="Notificar os pais"
+                  hint="Envia uma notificação para todos os aparelhos"
+                  value={notify}
+                  onChange={setNotify}
+                />
+              )}
               <Button title={editing ? 'Salvar alterações' : 'Publicar aviso'} onPress={save} loading={saving} />
             </>
           )}

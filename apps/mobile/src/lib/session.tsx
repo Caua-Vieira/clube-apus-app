@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { SessionResponse } from '@apus/shared';
 
 import { api, configureApi } from './api';
+import { registerForPush, unregisterFromPush } from './notifications';
 import { getItem, removeItem, setItem } from './storage';
 
 const STORAGE_KEY = 'apus.session';
@@ -40,7 +41,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [apply],
   );
 
-  const signOut = useCallback(() => persist(null), [persist]);
+  // Desfaz o cadastro do aparelho enquanto o token ainda vale; depois apaga a sessão.
+  const signOut = useCallback(async () => {
+    await unregisterFromPush();
+    await persist(null);
+  }, [persist]);
+
+  // Com sessão ativa (login ou app reaberto), garante o aparelho cadastrado para receber avisos.
+  // A dependência é o token: trocar de pai para direção cadastra de novo com o papel certo.
+  const token = session?.token;
+  useEffect(() => {
+    if (token) void registerForPush();
+  }, [token]);
 
   useEffect(() => {
     getItem(STORAGE_KEY)

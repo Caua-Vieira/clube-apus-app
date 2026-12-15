@@ -7,7 +7,9 @@ import { errorHandler, notFound } from './middlewares/errors';
 import { announcementsRoutes } from './modules/announcements/announcements.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { clubRoutes } from './modules/club/club.routes';
+import { devicesRoutes } from './modules/devices/devices.routes';
 import { eventsRoutes } from './modules/events/events.routes';
+import { jobsRoutes } from './modules/jobs/jobs.routes';
 
 export function createApp() {
   const app = express();
@@ -31,6 +33,8 @@ export function createApp() {
   app.use('/club', clubRoutes);
   app.use('/events', eventsRoutes);
   app.use('/announcements', announcementsRoutes);
+  app.use('/devices', devicesRoutes);
+  app.use('/jobs', jobsRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

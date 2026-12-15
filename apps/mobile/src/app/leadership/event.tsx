@@ -4,7 +4,7 @@ import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 
 import { EVENT_TYPE_LABEL, EventInputSchema, EventType, type Event } from '@apus/shared';
 
 import { Header } from '@/components/header';
-import { Button, ChoiceChips, Field, Status } from '@/components/ui';
+import { Button, ChoiceChips, Field, Status, SwitchRow } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
 import { combineDateTime, maskDate, maskTime, toDateInput, toTimeInput } from '@/lib/dates';
@@ -24,6 +24,8 @@ export default function EventForm() {
   const [startTime, setStartTime] = useState('');
   const [endDate, setEndDate] = useState('');
   const [endTime, setEndTime] = useState('');
+  // Só faz sentido ao publicar; editar não notifica de novo.
+  const [notify, setNotify] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export default function EventForm() {
       description: description.trim() || undefined,
       startsAt: startsAt ?? '',
       endsAt: endsAt ?? undefined,
+      notify,
     });
 
     if (!parsed.success || Object.keys(formErrors).length > 0) {
@@ -177,6 +180,14 @@ export default function EventForm() {
                 multiline
                 maxLength={2000}
               />
+              {!editing && (
+                <SwitchRow
+                  label="Notificar os pais"
+                  hint="Envia uma notificação para todos os aparelhos"
+                  value={notify}
+                  onChange={setNotify}
+                />
+              )}
               <Button title={editing ? 'Salvar alterações' : 'Publicar evento'} onPress={save} loading={saving} />
             </>
           )}
