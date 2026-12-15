@@ -7,7 +7,9 @@ import { errorHandler, notFound } from './middlewares/errors';
 import { announcementsRoutes } from './modules/announcements/announcements.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { clubRoutes } from './modules/club/club.routes';
+import { contactsRoutes } from './modules/contacts/contacts.routes';
 import { eventsRoutes } from './modules/events/events.routes';
+import { mediaRoutes } from './modules/media/media.routes';
 
 export function createApp() {
   const app = express();
@@ -20,6 +22,8 @@ export function createApp() {
         .filter(Boolean),
     }),
   );
+  // Antes do parser global: o upload de foto tem limite próprio, maior.
+  app.use('/media', mediaRoutes);
   app.use(express.json({ limit: '1mb' }));
 
   // Usado pelo Render para saber se a API está de pé.
@@ -31,6 +35,7 @@ export function createApp() {
   app.use('/club', clubRoutes);
   app.use('/events', eventsRoutes);
   app.use('/announcements', announcementsRoutes);
+  app.use('/contacts', contactsRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

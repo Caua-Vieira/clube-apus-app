@@ -44,3 +44,12 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   }
   return data as T;
 }
+
+// Fonte de imagem servida pela API (fotos de contato e do Sobre); a rota exige o token.
+export function mediaSource(id: string) {
+  return {
+    uri: `${API_URL}/media/${id}`,
+    headers: currentToken ? { Authorization: `Bearer ${currentToken}` } : undefined,
+    cacheKey: id,
+  };
+}

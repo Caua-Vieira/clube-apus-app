@@ -1,59 +1,79 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ContactsResponse } from '@apus/shared';
 
 import { Header } from '@/components/header';
-import { SectionTitle } from '@/components/ui';
-import { CONTACTS } from '@/constants/club';
+import { Avatar } from '@/components/photo';
+import { SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-
-function openLink(url: string) {
-  if (!url) {
-    Alert.alert('Contato ainda não configurado', 'A direção ainda vai cadastrar este número.');
-    return;
-  }
-  Linking.openURL(url).catch(() => Alert.alert('Não foi possível abrir o WhatsApp'));
-}
+import { useFetch } from '@/hooks/use-fetch';
+import { formatPhone, whatsappLink } from '@/lib/whatsapp';
 
 export default function Contact() {
-  return (
-    <ScrollView style={{ backgroundColor: Colors.paper }}>
-      <Header overline="FALE COM O CLUBE" title="Contato" />
-      <View style={styles.content}>
-        <Pressable accessibilityRole="link" onPress={() => openLink(CONTACTS.parentsGroup)} style={styles.group}>
-          <Ionicons name="people-outline" size={26} color="#FFFFFF" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.groupTitle}>Grupo dos pais</Text>
-            <Text style={styles.groupSubtitle}>Avisos gerais e dúvidas</Text>
-          </View>
-          <Ionicons name="open-outline" size={20} color="#FFFFFF" />
-        </Pressable>
+  const { data, error, loading, reload } = useFetch<ContactsResponse>('/contacts');
+  // Volta à aba com o que a direção acabou de editar.
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
 
-        <SectionTitle>Diretoria</SectionTitle>
-        {CONTACTS.leadership.map((person) => (
-          <View key={person.name} style={styles.person}>
-            <View style={styles.initial}>
-              <Text style={styles.initialText}>{person.name[0]}</Text>
-            </View>
+  return (
+    <ScrollView
+      style={{ backgroundColor: Colors.paper }}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}>
+      <Header overline="FALE COM O CLUBE" title="Contato">
+        <Text style={styles.subtitle}>Toque para abrir a conversa no WhatsApp.</Text>
+      </Header>
+      <View style={styles.content}>
+        <Status loading={loading && !data} error={error} />
+
+        {data?.parentsGroupUrl && (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(data.parentsGroupUrl!)}
+            style={styles.group}>
+            <Ionicons name="people-outline" size={26} color="#FFFFFF" />
             <View style={{ flex: 1 }}>
+              <Text style={styles.groupTitle}>Grupo dos pais</Text>
+              <Text style={styles.groupSubtitle}>Avisos gerais e dúvidas</Text>
+            </View>
+            <Ionicons name="logo-whatsapp" size={22} color="#FFFFFF" />
+          </Pressable>
+        )}
+
+        {data && data.contacts.length > 0 && <SectionTitle>Diretoria</SectionTitle>}
+        {data?.contacts.map((person) => (
+          <Pressable
+            key={person.id}
+            accessibilityRole="link"
+            accessibilityLabel={`Conversar com ${person.name} no WhatsApp`}
+            onPress={() => Linking.openURL(whatsappLink(person.whatsapp))}
+            style={({ pressed }) => [styles.person, pressed && { opacity: 0.85 }]}>
+            <Avatar name={person.name} photoId={person.photoId} size={56} />
+            <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.name}>{person.name}</Text>
               <Text style={styles.position}>{person.position}</Text>
+              <Text style={styles.phone}>{formatPhone(person.whatsapp)}</Text>
             </View>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`Conversar com ${person.name} no WhatsApp`}
-              onPress={() => openLink(person.whatsapp ? `https://wa.me/${person.whatsapp}` : '')}
-              style={styles.chat}>
-              <Ionicons name="logo-whatsapp" size={16} color={Colors.green} />
-              <Text style={styles.chatText}>Conversar</Text>
-            </Pressable>
-          </View>
+            <View style={styles.chat}>
+              <Ionicons name="logo-whatsapp" size={22} color={Colors.green} />
+            </View>
+          </Pressable>
         ))}
+
+        {data && !data.parentsGroupUrl && data.contacts.length === 0 && (
+          <Status loading={false} error={null} empty="A direção ainda vai cadastrar os contatos." />
+        )}
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  subtitle: { color: Colors.textLightSoft, fontSize: 13, marginTop: 2 },
   content: { padding: Spacing.xl, gap: Spacing.md },
   group: {
     flexDirection: 'row',
@@ -76,25 +96,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     padding: Spacing.md,
   },
-  initial: {
+  name: { fontSize: 16, fontWeight: '700', color: Colors.text },
+  position: { fontSize: 13, color: Colors.textSecondary },
+  phone: { fontSize: 12, color: Colors.textMuted },
+  chat: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.navy,
+    backgroundColor: '#E6F4EC',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initialText: { color: Colors.yellow, fontWeight: '800', fontSize: 16 },
-  name: { fontSize: 15, fontWeight: '700', color: Colors.text },
-  position: { fontSize: 12, color: Colors.textMuted },
-  chat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: Radius.sm,
-    backgroundColor: '#E6F4EC',
-  },
-  chatText: { color: '#14683F', fontWeight: '700', fontSize: 13 },
 });

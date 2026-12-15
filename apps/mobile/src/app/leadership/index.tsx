@@ -64,6 +64,8 @@ export default function LeadershipPanel() {
           <ActionButton icon="megaphone-outline" label="Novo aviso" href="/leadership/announcement" primary />
           <ActionButton icon="calendar-outline" label="Novo evento" href="/leadership/event" />
           <ActionButton icon="key-outline" label="Código" href="/leadership/access-code" />
+          <ActionButton icon="people-outline" label="Contatos" href="/leadership/contacts" />
+          <ActionButton icon="information-circle-outline" label="Sobre" href="/leadership/about" />
         </View>
 
         <Card>
@@ -168,9 +170,10 @@ function ManageRow({
 
 const styles = StyleSheet.create({
   content: { padding: Spacing.xl, gap: Spacing.md },
-  actions: { flexDirection: 'row', gap: Spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   action: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '30%',
     alignItems: 'center',
     gap: Spacing.sm,
     paddingVertical: Spacing.lg,

@@ -1,9 +1,10 @@
 import { Router } from 'express';
-import { AccessCodeSchema, type AccessCodeInput } from '@apus/shared';
+import { AboutInputSchema, AccessCodeSchema, type AboutInput, type AccessCodeInput } from '@apus/shared';
 
-import { leadershipOnly } from '../../middlewares/authenticate';
+import { anySession, leadershipOnly } from '../../middlewares/authenticate';
 import { validateBody } from '../../middlewares/validate';
 import { getAccessCode, setAccessCode } from './club.service';
+import { getAbout, updateAbout } from './profile.service';
 
 export const clubRoutes = Router();
 
@@ -15,4 +16,12 @@ clubRoutes.put('/access-code', leadershipOnly, validateBody(AccessCodeSchema), a
   const { code } = req.body as AccessCodeInput;
   await setAccessCode(code);
   res.status(204).end();
+});
+
+clubRoutes.get('/about', anySession, async (_req, res) => {
+  res.json(await getAbout());
+});
+
+clubRoutes.put('/about', leadershipOnly, validateBody(AboutInputSchema), async (req, res) => {
+  res.json(await updateAbout(req.body as AboutInput));
 });

@@ -56,6 +56,12 @@ npm run migration:run -w @apus/api
 
 As colunas das entidades têm sempre o `type` explícito: o `tsx` não emite os metadados de decorator que o TypeORM usaria para adivinhar o tipo.
 
+## Contatos, Sobre e fotos
+
+A direção edita pelo painel os contatos da aba Contato (nome, cargo, WhatsApp e foto), o link do grupo dos pais e a aba Sobre (ano de fundação, história, último ano e até 6 fotos).
+
+As fotos ficam no próprio Postgres (tabela `media`): são poucas e o app reduz cada uma para no máximo 1080 px antes de enviar. Trocar ou remover uma foto apaga a antiga. PDFs e arquivos maiores vão para o storage na feature de anexos.
+
 ## Verificação
 
 ```bash
