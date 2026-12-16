@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import type { Announcement, Event } from '@apus/shared';
 
 import { useConfirm } from '@/components/confirm-dialog/use-confirm';
+import { RegistrationHomeCard } from '@/components/registration-card';
 import { Header } from '@/components/header';
 import { Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -73,16 +74,7 @@ export default function Home() {
           </Link>
         )}
 
-        <Link href="/registration" asChild>
-          <Pressable accessibilityRole="link" style={styles.registrationCard}>
-            <Ionicons name="document-text-outline" size={26} color={Colors.blue} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.registrationTitle}>Ficha do desbravador</Text>
-              <Text style={styles.registrationText}>Preencha o cadastro e a ficha médica pelo app.</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
-          </Pressable>
-        </Link>
+        <RegistrationHomeCard />
 
         <SectionTitle>Avisos do clube</SectionTitle>
         <Status
@@ -133,18 +125,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 4,
   },
-  registrationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    backgroundColor: Colors.card,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: Radius.md,
-    padding: Spacing.lg,
-  },
-  registrationTitle: { fontSize: 15, fontWeight: '700', color: Colors.text },
-  registrationText: { fontSize: 13, color: Colors.textMuted, marginTop: 2 },
   important: { borderColor: Colors.red, borderLeftWidth: 1 },
   announcementTitle: { fontSize: 15, fontWeight: '700', color: Colors.text },
   announcementText: { fontSize: 14, color: Colors.textSecondary, marginTop: 4, lineHeight: 20 },

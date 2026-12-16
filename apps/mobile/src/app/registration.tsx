@@ -7,6 +7,7 @@ import {
   SIGNATURE_FIELDS,
   detailKey,
   validateRegistration,
+  type RegistrationSent,
   type RegistrationValues,
   type Signature,
 } from '@apus/shared';
@@ -16,7 +17,9 @@ import { RegistrationField } from '@/components/registration-field';
 import { SignaturePad } from '@/components/signature-pad';
 import { Button, Card, Field, SectionTitle } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
+import { addReceipt, currentYear } from '@/lib/receipts';
+import { pdfFileName, sharePdfBase64 } from '@/lib/download';
 import { maskCpf } from '@/lib/masks';
 
 // Etapas: 0 e 1 são as fichas; a 2 é a assinatura.
@@ -39,8 +42,10 @@ export default function RegistrationScreen() {
   const [signature, setSignature] = useState<Signature>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [sent, setSent] = useState<RegistrationSent | null>(null);
   const [drawing, setDrawing] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [already, setAlready] = useState<string | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   function change(key: string, value: string | string[]) {
@@ -80,16 +85,61 @@ export default function RegistrationScreen() {
     }
     setSending(true);
     try {
-      await api('/registrations', { method: 'POST', body: { values, signature } });
-      setDone(true);
+      const result = await api<RegistrationSent>('/registrations', { method: 'POST', body: { values, signature } });
+      await addReceipt({
+        fullName: result.fullName,
+        birthDate: values.birthDate as string,
+        year: currentYear(),
+        sentAt: result.sentAt,
+      });
+      setSent(result);
     } catch (e) {
-      Alert.alert('Não foi possível enviar', e instanceof Error ? e.message : undefined);
+      if (e instanceof ApiError && e.status === 409) {
+        // O servidor já tem a ficha deste ano (outro aparelho, ou envio anterior): o app também passa a saber.
+        await addReceipt({
+          fullName: values.fullName as string,
+          birthDate: values.birthDate as string,
+          year: currentYear(),
+          sentAt: null,
+        });
+        setAlready(e.message);
+      } else {
+        Alert.alert('Não foi possível enviar', e instanceof Error ? e.message : undefined);
+      }
     } finally {
       setSending(false);
     }
   }
 
-  if (done) {
+  async function downloadCopy() {
+    if (!sent) return;
+    setCopying(true);
+    try {
+      await sharePdfBase64(sent.pdfBase64, pdfFileName('fichas', sent.fullName));
+    } catch (e) {
+      Alert.alert('Não foi possível salvar', e instanceof Error ? e.message : undefined);
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  if (already) {
+    return (
+      <View style={{ flex: 1, backgroundColor: Colors.paper }}>
+        <Header overline="FICHAS" title="Ficha já recebida" />
+        <View style={[styles.content, { alignItems: 'center' }]}>
+          <Ionicons name="information-circle" size={72} color={Colors.blue} />
+          <Text style={styles.doneTitle}>Já temos esta ficha</Text>
+          <Text style={styles.doneText}>{already}</Text>
+          <View style={styles.doneActions}>
+            <Button title="Voltar ao início" onPress={() => router.back()} />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (sent) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.paper }}>
         <Header overline="FICHAS" title="Tudo certo!" />
@@ -97,9 +147,12 @@ export default function RegistrationScreen() {
           <Ionicons name="checkmark-circle" size={72} color={Colors.green} />
           <Text style={styles.doneTitle}>Fichas enviadas</Text>
           <Text style={styles.doneText}>
-            A secretaria do clube recebeu o cadastro e a ficha médica de {values.fullName as string}.
+            A secretaria do clube recebeu o cadastro e a ficha médica de {sent.fullName}. Guarde uma cópia em PDF: ela só pode ser baixada agora.
           </Text>
-          <Button title="Voltar ao início" onPress={() => router.back()} />
+          <View style={styles.doneActions}>
+            <Button title="Baixar cópia em PDF" onPress={() => void downloadCopy()} loading={copying} />
+            <Button title="Voltar ao início" variant="outline" onPress={() => router.back()} />
+          </View>
         </View>
       </View>
     );
@@ -211,6 +264,7 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: Colors.border },
   intro: { fontSize: 14, lineHeight: 20, color: Colors.textSecondary },
   footer: { gap: Spacing.md, marginTop: Spacing.sm, marginBottom: Spacing.xxl },
+  doneActions: { alignSelf: 'stretch', gap: Spacing.md },
   doneTitle: { fontSize: 22, fontWeight: '800', color: Colors.navy },
   doneText: { fontSize: 15, lineHeight: 22, textAlign: 'center', color: Colors.textSecondary, marginBottom: Spacing.lg },
 });

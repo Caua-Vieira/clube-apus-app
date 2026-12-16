@@ -18,6 +18,11 @@ export class Registration {
   @Column({ type: 'jsonb' })
   signature: Signature;
 
+  // Mesmo hash do comprovante; permite trocar a ficha quando a direção libera o reenvio.
+  @Index()
+  @Column({ name: 'identity_hash', type: 'varchar', length: 64, nullable: true })
+  identityHash: string | null;
+
   @Column({ type: 'varchar', length: 10, default: 'pending' })
   status: RegistrationStatus;
 

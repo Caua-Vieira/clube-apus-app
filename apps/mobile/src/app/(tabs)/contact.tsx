@@ -6,6 +6,7 @@ import type { ContactsResponse } from '@apus/shared';
 
 import { Header } from '@/components/header';
 import { Avatar } from '@/components/photo';
+import { RegistrationSection } from '@/components/registration-card';
 import { SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
@@ -63,6 +64,9 @@ export default function Contact() {
             </View>
           </Pressable>
         ))}
+
+        <SectionTitle>Ficha do desbravador</SectionTitle>
+        <RegistrationSection />
 
         {data && !data.parentsGroupUrl && data.contacts.length === 0 && (
           <Status loading={false} error={null} empty="A direção ainda vai cadastrar os contatos." />

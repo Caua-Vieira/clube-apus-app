@@ -69,8 +69,13 @@ As fotos ficam no próprio Postgres (tabela `media`): são poucas e o app reduz 
 - A assinatura é guardada como traços (pontos), não como imagem: funciona igual no celular e na web e o PDF desenha direto.
 - A secretaria (login da direção) vê **Fichas** no painel: baixa o PDF (cadastro + médica), marca como lançada no SGC e apaga.
 - O PDF é gerado na hora pela API (`pdfkit`), então nenhum arquivo fica guardado.
-- **Privacidade (LGPD):** as fichas têm dados pessoais e de saúde de menores. Só a direção lê (`/registrations` GET, PDF, status e DELETE são `leadershipOnly`), e o ideal é apagar a ficha depois de lançar no SGC.
-- Rotas: `POST /registrations` (qualquer login), `GET /registrations`, `GET /registrations/:id/pdf`, `PUT /registrations/:id/status`, `DELETE /registrations/:id`.
+- **Uma ficha por desbravador por ano.** A API guarda um comprovante (`registration_receipts`) só com um hash HMAC de nome (sem acento/caixa) + data de nascimento + ano, sem dado pessoal. Ele continua valendo depois que a direção apaga a ficha, e um segundo envio recebe 409 ("já foi recebida em dd/mm"). Trocar o `JWT_SECRET` zera esses bloqueios.
+- **Reenvio liberado pela direção:** no painel, **Liberar reenvio** (na ficha, ou por nome e nascimento quando a ficha já foi apagada). O próximo envio substitui a ficha antiga e o bloqueio volta.
+- **Sem login, o app lembra neste aparelho** (`lib/receipts.ts`, mesmo SecureStore da sessão) o nome, a data de nascimento e a data de envio, nunca os dados de saúde. Com isso o card some da tela inicial e a aba **Contato** mostra as fichas enviadas, com acesso para preencher a de outro desbravador. Em outro celular, o 409 da API faz o mesmo papel.
+- **Cópia para o responsável:** a resposta do envio traz o PDF em base64 (`pdfBase64`); o app oferece "Baixar cópia em PDF" na hora. Não existe rota pública para baixar depois.
+- A direção também pode **ver** a ficha dentro do app (`GET /registrations/:id`) antes de lançar no SGC.
+- **Privacidade (LGPD):** as fichas têm dados pessoais e de saúde de menores. Só a direção lê (listar, ver, PDF, status e apagar são `leadershipOnly`), e o ideal é apagar a ficha depois de lançar no SGC.
+- Rotas: `POST /registrations` (qualquer login), `POST /registrations/allow-resubmit`, `GET /registrations`, `GET /registrations/:id`, `GET /registrations/:id/pdf`, `PUT /registrations/:id/status`, `DELETE /registrations/:id`.
 - Depois de atualizar o código: `npm run migration:run -w @apus/api`.
 
 ## Verificação
