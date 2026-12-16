@@ -1,16 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { RegistrationSummary } from '@apus/shared';
 
 import { useConfirm } from '@/components/confirm-dialog/use-confirm';
 import { Header } from '@/components/header';
-import { Card, Status } from '@/components/ui';
+import { Button, Card, Field, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
 import { api } from '@/lib/api';
-import { relativeTime } from '@/lib/dates';
+import { maskDate, relativeTime } from '@/lib/dates';
 import { downloadPdf, pdfFileName } from '@/lib/download';
 
 export default function Registrations() {
@@ -67,6 +67,39 @@ export default function Registrations() {
     );
   }
 
+  async function allowResubmit(fullName: string, birthDate: string) {
+    await api('/registrations/allow-resubmit', { method: 'POST', body: { fullName, birthDate } });
+    await reload();
+  }
+
+  async function allow(r: RegistrationSummary) {
+    const ok = await confirm({
+      title: 'Liberar reenvio?',
+      message: `${r.fullName} poderá enviar a ficha de novo, uma vez. A nova ficha substitui esta.`,
+      confirmLabel: 'Liberar',
+      icon: 'refresh-outline',
+    });
+    if (ok) await run(r.id, () => allowResubmit(r.fullName, r.birthDate), 'Não foi possível liberar');
+  }
+
+  const [showAllow, setShowAllow] = useState(false);
+  const [allowName, setAllowName] = useState('');
+  const [allowBirth, setAllowBirth] = useState('');
+
+  async function allowByName() {
+    await run(
+      'form',
+      async () => {
+        await allowResubmit(allowName, allowBirth);
+        setShowAllow(false);
+        setAllowName('');
+        setAllowBirth('');
+        Alert.alert('Reenvio liberado', 'O responsável já pode enviar a ficha de novo.');
+      },
+      'Não foi possível liberar',
+    );
+  }
+
   const pending = data?.filter((r) => r.status === 'pending').length ?? 0;
 
   return (
@@ -76,13 +109,30 @@ export default function Registrations() {
       <Header withBack overline="PAINEL DA DIREÇÃO" title="Fichas recebidas" />
       <View style={styles.content}>
         <Text style={styles.hint}>
-          Baixe o PDF, lance no SGC e marque como lançada. Depois de lançar, apague a ficha: ela tem dados pessoais e de saúde.
+          Baixe o PDF, lance no SGC e marque como lançada. Depois de lançar, apague a ficha: ela tem dados pessoais e de saúde. Apagar não libera um novo envio; para isso use Liberar reenvio.
         </Text>
         <Status
           loading={loading && !data}
           error={error}
           empty={data?.length === 0 ? 'Nenhuma ficha recebida ainda.' : undefined}
         />
+        <Pressable accessibilityRole="button" onPress={() => setShowAllow((v) => !v)}>
+          <Text style={styles.link}>{showAllow ? 'Fechar' : 'Liberar reenvio por nome (ficha já apagada)'}</Text>
+        </Pressable>
+        {showAllow && (
+          <Card style={{ gap: Spacing.md }}>
+            <Field tone="onLight" label="Nome completo do desbravador" value={allowName} onChangeText={setAllowName} autoCapitalize="words" />
+            <Field
+              tone="onLight"
+              label="Data de nascimento"
+              value={allowBirth}
+              onChangeText={(t) => setAllowBirth(maskDate(t))}
+              keyboardType="number-pad"
+              placeholder="DD/MM/AAAA"
+            />
+            <Button title="Liberar reenvio" onPress={allowByName} loading={busy === 'form'} />
+          </Card>
+        )}
         {data && data.length > 0 && <Text style={styles.count}>{pending} para lançar no SGC</Text>}
         {data?.map((r) => {
           const entered = r.status === 'entered';
@@ -99,14 +149,27 @@ export default function Registrations() {
                     {r.guardianName ? ` por ${r.guardianName}` : ''}
                   </Text>
                 </View>
-                <View style={[styles.badge, entered ? styles.badgeDone : styles.badgePending]}>
-                  <Text style={[styles.badgeText, { color: entered ? Colors.green : Colors.gold }]}>
-                    {entered ? 'Lançada' : 'Pendente'}
-                  </Text>
+                <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                  <View style={[styles.badge, entered ? styles.badgeDone : styles.badgePending]}>
+                    <Text style={[styles.badgeText, { color: entered ? Colors.green : Colors.gold }]}>
+                      {entered ? 'Lançada' : 'Pendente'}
+                    </Text>
+                  </View>
+                  {r.resubmitAllowed && (
+                    <View style={[styles.badge, { backgroundColor: '#E3ECFB' }]}>
+                      <Text style={[styles.badgeText, { color: Colors.blue }]}>Reenvio liberado</Text>
+                    </View>
+                  )}
                 </View>
               </View>
               <View style={styles.actions}>
                 <RowAction icon="download-outline" label="Baixar PDF" onPress={() => download(r)} disabled={busy === r.id} primary />
+                <RowAction
+                  icon="eye-outline"
+                  label="Ver"
+                  onPress={() => router.push({ pathname: '/leadership/registration/[id]', params: { id: r.id } })}
+                />
+                {!r.resubmitAllowed && <RowAction icon="refresh-outline" label="Liberar reenvio" onPress={() => allow(r)} disabled={busy === r.id} />}
                 <RowAction
                   icon={entered ? 'arrow-undo-outline' : 'checkmark-done-outline'}
                   label={entered ? 'Desfazer' : 'Marcar lançada'}
@@ -154,6 +217,7 @@ function RowAction({
 const styles = StyleSheet.create({
   content: { padding: Spacing.xl, gap: Spacing.md },
   hint: { fontSize: 13, lineHeight: 19, color: Colors.textMuted },
+  link: { fontSize: 13, fontWeight: '700', color: Colors.blue },
   count: { fontSize: 14, fontWeight: '700', color: Colors.navy },
   cardTop: { flexDirection: 'row', gap: Spacing.md, alignItems: 'flex-start' },
   name: { fontSize: 16, fontWeight: '700', color: Colors.text },

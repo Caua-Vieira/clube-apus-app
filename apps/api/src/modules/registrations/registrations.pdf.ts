@@ -210,3 +210,14 @@ export function buildRegistrationPdf(registration: Registration): PDFKit.PDFDocu
   doc.end();
   return doc;
 }
+
+// PDF inteiro em memória (a ficha é pequena), para devolver como cópia ao responsável.
+export function renderRegistrationPdf(registration: Registration): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    const doc = buildRegistrationPdf(registration);
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+}

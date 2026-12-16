@@ -391,4 +391,23 @@ export interface RegistrationSummary {
   status: RegistrationStatus;
   createdAt: string;
   enteredAt: string | null;
+  // A direção liberou este desbravador para enviar a ficha de novo.
+  resubmitAllowed: boolean;
 }
+
+export interface RegistrationDetail extends RegistrationSummary {
+  values: RegistrationValues;
+}
+
+// Resposta do envio: inclui uma cópia em PDF para o responsável guardar.
+export interface RegistrationSent {
+  id: string;
+  fullName: string;
+  sentAt: string;
+  pdfBase64: string;
+}
+
+export const AllowResubmitSchema = z.object({
+  fullName: z.string().trim().min(1, 'Informe o nome').max(120),
+  birthDate: z.string().refine(isValidDate, 'Use a data no formato DD/MM/AAAA'),
+});
