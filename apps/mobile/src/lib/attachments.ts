@@ -1,4 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { ATTACHMENT_MAX_BYTES, ATTACHMENT_MIME_TYPES, type EventAttachment } from '@apus/shared';
 
 import { downloadFile } from '@/lib/download';
@@ -47,7 +49,8 @@ function guessMime(name: string, reported?: string): AttachmentMime | null {
 export async function pickAttachment(): Promise<PendingAttachment | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: [...ATTACHMENT_MIME_TYPES],
-    copyToCacheDirectory: true,
+    // No Android lemos direto da uri content://: a cópia no cache do seletor não é legível pelo expo-file-system.
+    copyToCacheDirectory: Platform.OS !== 'android',
     base64: true,
   });
   if (result.canceled || !result.assets[0]) return null;
@@ -55,13 +58,23 @@ export async function pickAttachment(): Promise<PendingAttachment | null> {
   const asset = result.assets[0];
   const mimeType = guessMime(asset.name, asset.mimeType);
   if (!mimeType) throw new Error('Escolha um arquivo PDF, JPEG ou PNG.');
-  if (!asset.base64) throw new Error('Não foi possível ler o arquivo. Tente de novo.');
-  // Na web o seletor devolve uma data URL ("data:...;base64,"); a API quer só o conteúdo.
-  const base64 = asset.base64.replace(/^data:[^,]*,/, '');
+  const tooBig = () => new Error('O arquivo é maior que 3 MB. Reduza ou comprima o PDF e tente de novo.');
+  if (asset.size && asset.size > ATTACHMENT_MAX_BYTES) throw tooBig();
 
-  // base64 tem ~4/3 do tamanho; o real vem dos bytes.
+  // A opção base64 do seletor só existe na web, onde ela vem como data URL ("data:...;base64,").
+  let base64: string;
+  try {
+    base64 = Platform.OS === 'web' ? (asset.base64 ?? '') : await new File(asset.uri).base64();
+  } catch (e) {
+    console.warn('[attachments] falha ao ler o arquivo', asset.uri, e);
+    throw new Error('Não foi possível ler o arquivo. Tente de novo.');
+  }
+  base64 = base64.replace(/^data:[^,]*,/, '');
+  if (!base64) throw new Error('Não foi possível ler o arquivo. Tente de novo.');
+
+  // base64 tem ~4/3 do tamanho real.
   const size = asset.size ?? Math.floor((base64.length * 3) / 4);
-  if (size > ATTACHMENT_MAX_BYTES) throw new Error('O arquivo é maior que 3 MB. Reduza ou comprima o PDF e tente de novo.');
+  if (size > ATTACHMENT_MAX_BYTES) throw tooBig();
 
   return { name: asset.name.slice(0, 160), mimeType, base64, size };
 }
