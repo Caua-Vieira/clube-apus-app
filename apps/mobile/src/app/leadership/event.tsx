@@ -7,6 +7,7 @@ import {
   EVENT_TYPE_LABEL,
   EventInputSchema,
   EventType,
+  type Audience,
   type Event,
   type EventAttachment,
 } from '@apus/shared';
@@ -16,6 +17,7 @@ import { Header } from '@/components/header';
 import { Button, ChoiceChips, Field, Status } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { AUDIENCE_OPTIONS } from '@/lib/audience';
 import { attachmentLabel, formatSize, pickAttachment, type PendingAttachment } from '@/lib/attachments';
 import { combineDateTime, maskDate, maskTime, toDateInput, toTimeInput } from '@/lib/dates';
 import { fieldErrors } from '@/lib/form';
@@ -28,6 +30,7 @@ export default function EventForm() {
 
   const [title, setTitle] = useState('');
   const [type, setType] = useState<EventType>('meeting');
+  const [audience, setAudience] = useState<Audience>('all');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -48,6 +51,7 @@ export default function EventForm() {
       .then((e) => {
         setTitle(e.title);
         setType(e.type);
+        setAudience(e.audience);
         setLocation(e.location ?? '');
         setDescription(e.description ?? '');
         setSaved(e.attachments);
@@ -78,7 +82,7 @@ export default function EventForm() {
   async function removeSaved(file: EventAttachment) {
     const ok = await confirm({
       title: 'Remover arquivo?',
-      message: `"${file.name}" deixa de aparecer para os pais.`,
+      message: `"${file.name}" deixa de aparecer no evento.`,
       confirmLabel: 'Remover',
       danger: true,
       icon: 'trash-outline',
@@ -106,6 +110,7 @@ export default function EventForm() {
     const parsed = EventInputSchema.safeParse({
       title,
       type,
+      audience,
       location: location.trim() || undefined,
       description: description.trim() || undefined,
       startsAt: startsAt ?? '',
@@ -174,6 +179,8 @@ export default function EventForm() {
                 maxLength={120}
               />
               <ChoiceChips label="Tipo" options={TYPES} value={type} onChange={setType} />
+              <ChoiceChips label="Para quem" options={AUDIENCE_OPTIONS} value={audience} onChange={setAudience} />
+              <Text style={styles.hint}>A direção sempre vê tudo. Os documentos seguem o mesmo público do evento.</Text>
 
               <View style={{ gap: 6 }}>
                 <Text style={styles.groupLabel}>Início</Text>

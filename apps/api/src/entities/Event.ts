@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { EventType } from '@apus/shared';
+import type { Audience, EventType } from '@apus/shared';
 
 import { EventAttachment } from './EventAttachment';
 
@@ -24,6 +24,9 @@ export class Event {
 
   @Column({ type: 'varchar', length: 20 })
   type: EventType;
+
+  @Column({ type: 'varchar', length: 20, default: 'all' })
+  audience: Audience;
 
   @Column({ type: 'varchar', length: 200, nullable: true })
   location: string | null;

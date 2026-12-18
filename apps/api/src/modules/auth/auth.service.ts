@@ -7,10 +7,10 @@ import { AppDataSource } from '../../database/data-source';
 import { LeadershipUser } from '../../entities/LeadershipUser';
 import { HttpError } from '../../middlewares/errors';
 import type { TokenPayload } from '../../middlewares/authenticate';
-import { validateAccessCode } from '../club/club.service';
+import { matchAccessCode } from '../club/club.service';
 
 const LEADERSHIP_TTL = '7d';
-// Pais não devem precisar digitar o código toda hora; trocar o código já derruba as sessões.
+// Pais e diretoria não devem precisar digitar o código toda hora; trocar o código já derruba as sessões.
 const MEMBER_TTL = '180d';
 
 function sign(payload: TokenPayload, expiresIn: string): string {
@@ -37,11 +37,9 @@ export async function loginLeadership(email: string, password: string): Promise<
 }
 
 export async function loginWithCode(code: string): Promise<SessionResponse> {
-  const codeVersion = await validateAccessCode(code);
-  return {
-    token: sign({ role: 'member', codeVersion }, MEMBER_TTL),
-    role: 'member',
-  };
+  const { kind, version } = await matchAccessCode(code);
+  const role = kind === 'board' ? 'board' : 'member';
+  return { token: sign({ role, codeVersion: version }, MEMBER_TTL), role };
 }
 
 export async function hashPassword(password: string): Promise<string> {

@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import type { AnnouncementPriority } from '@apus/shared';
+import type { AnnouncementPriority, Audience } from '@apus/shared';
 
 import { LeadershipUser } from './LeadershipUser';
 
@@ -16,6 +16,9 @@ export class Announcement {
 
   @Column({ type: 'varchar', length: 20, default: 'normal' })
   priority: AnnouncementPriority;
+
+  @Column({ type: 'varchar', length: 20, default: 'all' })
+  audience: Audience;
 
   @Column({ name: 'author_id', type: 'uuid' })
   authorId: string;

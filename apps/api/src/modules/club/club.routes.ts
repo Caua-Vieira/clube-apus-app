@@ -8,13 +8,24 @@ import { getAbout, updateAbout } from './profile.service';
 
 export const clubRoutes = Router();
 
+// /access-code é o código dos responsáveis (nome antigo mantido); /board-access-code é o da diretoria.
 clubRoutes.get('/access-code', leadershipOnly, async (_req, res) => {
-  res.json(await getAccessCode());
+  res.json(await getAccessCode('guardians'));
 });
 
 clubRoutes.put('/access-code', leadershipOnly, validateBody(AccessCodeSchema), async (req, res) => {
   const { code } = req.body as AccessCodeInput;
-  await setAccessCode(code);
+  await setAccessCode('guardians', code);
+  res.status(204).end();
+});
+
+clubRoutes.get('/board-access-code', leadershipOnly, async (_req, res) => {
+  res.json(await getAccessCode('board'));
+});
+
+clubRoutes.put('/board-access-code', leadershipOnly, validateBody(AccessCodeSchema), async (req, res) => {
+  const { code } = req.body as AccessCodeInput;
+  await setAccessCode('board', code);
   res.status(204).end();
 });
 

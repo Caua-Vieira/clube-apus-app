@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import type { AccessRole } from '@apus/shared';
 
@@ -8,6 +8,7 @@ import { HttpError } from './errors';
 
 export type TokenPayload =
   | { role: 'leadership'; sub: string }
+  | { role: 'board'; codeVersion: number }
   | { role: 'member'; codeVersion: number };
 
 declare global {
@@ -30,7 +31,7 @@ function readToken(header: string | undefined): TokenPayload {
   }
 }
 
-// Sessões de membro deixam de valer quando a direção troca o código do clube.
+// Sessões por código deixam de valer quando a direção troca o código do público delas.
 export function authenticate(...roles: AccessRole[]): RequestHandler {
   return async (req, _res, next) => {
     const auth = readToken(req.headers.authorization);
@@ -38,8 +39,11 @@ export function authenticate(...roles: AccessRole[]): RequestHandler {
     if (!roles.includes(auth.role)) {
       throw new HttpError(403, 'Acesso restrito à direção');
     }
-    if (auth.role === 'member' && auth.codeVersion !== (await currentCodeVersion())) {
-      throw new HttpError(401, 'O código do clube mudou. Entre com o código novo');
+    if (auth.role !== 'leadership') {
+      const kind = auth.role === 'board' ? 'board' : 'guardians';
+      if (auth.codeVersion !== (await currentCodeVersion(kind))) {
+        throw new HttpError(401, 'O código mudou. Entre com o código novo');
+      }
     }
 
     req.auth = auth;
@@ -47,5 +51,11 @@ export function authenticate(...roles: AccessRole[]): RequestHandler {
   };
 }
 
-export const anySession = authenticate('member', 'leadership');
+/** Tipo da sessão que fez a requisição; só vale depois de authenticate(). */
+export function sessionRole(req: Request): AccessRole {
+  if (!req.auth) throw new HttpError(401, 'Faça login para continuar');
+  return req.auth.role;
+}
+
+export const anySession = authenticate('member', 'board', 'leadership');
 export const leadershipOnly = authenticate('leadership');

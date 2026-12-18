@@ -29,9 +29,24 @@ cp apps/api/.env.example apps/api/.env       # e ajuste DATABASE_URL e JWT_SECRE
 cp apps/mobile/.env.example apps/mobile/.env # e coloque o IP do seu PC
 
 npm run migration:run -w @apus/api           # cria as tabelas
-npm run club:set-code -w @apus/api -- APUS2027
+npm run club:set-code -w @apus/api -- APUS2027             # código dos responsáveis
+npm run club:set-code -w @apus/api -- DIRETORIA27 board     # código da diretoria (opcional)
 npm run seed:leadership -w @apus/api -- --name "Cauã" --email voce@exemplo.com --position "Diretor" --password "uma-senha-forte"
 ```
+
+## Públicos
+
+Há três tipos de acesso e cada aviso ou evento escolhe "Para quem":
+
+| Acesso | Como entra | O que vê |
+|---|---|---|
+| Direção | e-mail e senha (painel) | tudo |
+| Diretoria | código da diretoria | o que é "Todos" e "Só diretoria" |
+| Responsáveis | código do clube | o que é "Todos" e "Só responsáveis" |
+
+O filtro é feito na API (os anexos seguem o público do evento); item de outro público responde 404.
+Os dois códigos são trocados no painel (Códigos) e trocar um derruba só as sessões daquele público.
+Itens criados antes disso ficaram como "Todos".
 
 ## Dia a dia
 

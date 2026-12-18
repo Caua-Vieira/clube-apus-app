@@ -9,6 +9,7 @@ import { Header } from '@/components/header';
 import { Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
+import { audienceTag } from '@/lib/audience';
 import { dateTime, daysUntil, relativeTime } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 
@@ -41,7 +42,7 @@ export default function Home() {
       <Header
         withLogo
         overline="CLUBE APUS"
-        title="Olá, família!"
+        title={session?.role === 'board' ? 'Olá, diretoria!' : 'Olá, família!'}
         action={
           <Pressable
             accessibilityRole="button"
@@ -89,7 +90,9 @@ export default function Home() {
             <Text style={styles.announcementTitle}>{announcement.title}</Text>
             <Text style={styles.announcementText}>{announcement.message}</Text>
             <Text style={styles.announcementMeta}>
-              {announcement.author} · {relativeTime(announcement.createdAt)}
+              {[session?.role === 'leadership' ? audienceTag(announcement.audience) : null, announcement.author, relativeTime(announcement.createdAt)]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           </Card>
         ))}
