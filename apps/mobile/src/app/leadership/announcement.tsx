@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { AnnouncementInputSchema, type Announcement, type AnnouncementPriority } from '@apus/shared';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AnnouncementInputSchema, type Announcement, type AnnouncementPriority, type Audience } from '@apus/shared';
 
 import { Header } from '@/components/header';
 import { Button, ChoiceChips, Field, Status } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { AUDIENCE_OPTIONS } from '@/lib/audience';
 import { fieldErrors } from '@/lib/form';
 
 const PRIORITIES: { value: AnnouncementPriority; label: string }[] = [
@@ -21,6 +22,7 @@ export default function AnnouncementForm() {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [priority, setPriority] = useState<AnnouncementPriority>('normal');
+  const [audience, setAudience] = useState<Audience>('all');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -33,13 +35,14 @@ export default function AnnouncementForm() {
         setTitle(a.title);
         setMessage(a.message);
         setPriority(a.priority);
+        setAudience(a.audience);
       })
       .catch((e) => setLoadError(e instanceof Error ? e.message : 'Erro ao carregar'))
       .finally(() => setLoading(false));
   }, [id]);
 
   async function save() {
-    const parsed = AnnouncementInputSchema.safeParse({ title, message, priority });
+    const parsed = AnnouncementInputSchema.safeParse({ title, message, priority, audience });
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
       return;
@@ -87,6 +90,8 @@ export default function AnnouncementForm() {
                 maxLength={2000}
               />
               <ChoiceChips label="Prioridade" options={PRIORITIES} value={priority} onChange={setPriority} />
+              <ChoiceChips label="Para quem" options={AUDIENCE_OPTIONS} value={audience} onChange={setAudience} />
+              <Text style={styles.hint}>A direção sempre vê tudo. Diretoria e responsáveis veem só o que é deles e o que é de todos.</Text>
               <Button title={editing ? 'Salvar alterações' : 'Publicar aviso'} onPress={save} loading={saving} />
             </>
           )}
@@ -98,4 +103,5 @@ export default function AnnouncementForm() {
 
 const styles = StyleSheet.create({
   content: { padding: Spacing.xl, gap: Spacing.lg },
+  hint: { fontSize: 12, color: Colors.textMuted, marginTop: -Spacing.sm },
 });

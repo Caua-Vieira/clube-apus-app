@@ -10,6 +10,7 @@ import { Button, Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
 import { api } from '@/lib/api';
+import { audienceTag } from '@/lib/audience';
 import { dateTime, relativeTime } from '@/lib/dates';
 import { useSession } from '@/lib/session';
 
@@ -17,14 +18,16 @@ export default function LeadershipPanel() {
   const { session, signOut } = useSession();
   const confirm = useConfirm();
   const accessCode = useFetch<{ code: string | null }>('/club/access-code');
+  const boardCode = useFetch<{ code: string | null }>('/club/board-access-code');
   const announcements = useFetch<Announcement[]>('/announcements');
   const events = useFetch<Event[]>('/events');
 
   const reloadAll = useCallback(() => {
     void accessCode.reload();
+    void boardCode.reload();
     void announcements.reload();
     void events.reload();
-  }, [accessCode.reload, announcements.reload, events.reload]);
+  }, [accessCode.reload, boardCode.reload, announcements.reload, events.reload]);
 
   // Volta dos formulários com a lista já atualizada.
   useFocusEffect(reloadAll);
@@ -32,7 +35,7 @@ export default function LeadershipPanel() {
   async function confirmDelete(kind: 'aviso' | 'evento', title: string, path: string, onDone: () => void) {
     const ok = await confirm({
       title: `Apagar ${kind}?`,
-      message: `"${title}" some do app para todos.`,
+      message: `"${title}" some do app para quem o vê.`,
       confirmLabel: 'Apagar',
       danger: true,
       icon: 'trash-outline',
@@ -63,17 +66,23 @@ export default function LeadershipPanel() {
         <View style={styles.actions}>
           <ActionButton icon="megaphone-outline" label="Novo aviso" href="/leadership/announcement" primary />
           <ActionButton icon="calendar-outline" label="Novo evento" href="/leadership/event" />
-          <ActionButton icon="key-outline" label="Código" href="/leadership/access-code" />
+          <ActionButton icon="key-outline" label="Códigos" href="/leadership/access-code" />
           <ActionButton icon="people-outline" label="Contatos" href="/leadership/contacts" />
           <ActionButton icon="information-circle-outline" label="Sobre" href="/leadership/about" />
           <ActionButton icon="document-text-outline" label="Fichas" href="/leadership/registrations" />
         </View>
 
         <Card>
-          <SectionTitle>Código do clube</SectionTitle>
+          <SectionTitle>Código dos responsáveis</SectionTitle>
           <Status loading={accessCode.loading && !accessCode.data} error={accessCode.error} />
           {accessCode.data && <Text style={styles.code}>{accessCode.data.code ?? 'Ainda não definido'}</Text>}
           <Text style={styles.hint}>Divulgue este código aos pais para eles entrarem no app.</Text>
+        </Card>
+        <Card>
+          <SectionTitle>Código da diretoria</SectionTitle>
+          <Status loading={boardCode.loading && !boardCode.data} error={boardCode.error} />
+          {boardCode.data && <Text style={styles.code}>{boardCode.data.code ?? 'Ainda não definido'}</Text>}
+          <Text style={styles.hint}>Só para a diretoria. Mostra o que é publicado "Só diretoria".</Text>
         </Card>
 
         <SectionTitle>Avisos publicados</SectionTitle>
@@ -86,7 +95,14 @@ export default function LeadershipPanel() {
           <ManageRow
             key={a.id}
             title={a.title}
-            subtitle={`${a.priority === 'important' ? 'Importante · ' : ''}${a.author} · ${relativeTime(a.createdAt)}`}
+            subtitle={[
+              audienceTag(a.audience),
+              a.priority === 'important' ? 'Importante' : null,
+              a.author,
+              relativeTime(a.createdAt),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
             onEdit={() => router.push({ pathname: '/leadership/announcement', params: { id: a.id } })}
             onDelete={() => confirmDelete('aviso', a.title, `/announcements/${a.id}`, announcements.reload)}
           />
@@ -102,7 +118,7 @@ export default function LeadershipPanel() {
           <ManageRow
             key={e.id}
             title={e.title}
-            subtitle={`${EVENT_TYPE_LABEL[e.type]} · ${dateTime(e.startsAt)}`}
+            subtitle={[audienceTag(e.audience), EVENT_TYPE_LABEL[e.type], dateTime(e.startsAt)].filter(Boolean).join(' · ')}
             onEdit={() => router.push({ pathname: '/leadership/event', params: { id: e.id } })}
             onDelete={() => confirmDelete('evento', e.title, `/events/${e.id}`, events.reload)}
           />

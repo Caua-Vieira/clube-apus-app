@@ -2,7 +2,7 @@ import express, { Router } from 'express';
 import { AttachmentUploadSchema, type AttachmentUploadInput } from '@apus/shared';
 import { z } from 'zod';
 
-import { anySession, leadershipOnly } from '../../middlewares/authenticate';
+import { anySession, leadershipOnly, sessionRole } from '../../middlewares/authenticate';
 import { validateBody } from '../../middlewares/validate';
 import * as attachments from './attachments.service';
 
@@ -17,7 +17,7 @@ attachmentsRoutes.post('/', leadershipOnly, express.json({ limit: '5mb' }), vali
 });
 
 attachmentsRoutes.get('/:id', anySession, async (req, res) => {
-  const file = await attachments.findWithData(idParam.parse(req.params.id));
+  const file = await attachments.findWithData(idParam.parse(req.params.id), sessionRole(req));
   // O conteúdo de um id nunca muda: trocar o arquivo gera um id novo.
   res.set('Cache-Control', 'private, max-age=31536000, immutable');
   res.set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`);

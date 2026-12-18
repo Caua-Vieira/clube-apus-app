@@ -1,5 +1,6 @@
-import type { Announcement as AnnouncementDTO } from '@apus/shared';
-import { AnnouncementInputSchema } from '@apus/shared';
+import type { AccessRole, Announcement as AnnouncementDTO } from '@apus/shared';
+import { AnnouncementInputSchema, visibleAudiences } from '@apus/shared';
+import { In } from 'typeorm';
 import type { z } from 'zod';
 
 import { AppDataSource } from '../../database/data-source';
@@ -16,13 +17,15 @@ function toDTO(a: Announcement): AnnouncementDTO {
     title: a.title,
     message: a.message,
     priority: a.priority,
+    audience: a.audience,
     author: a.author?.name ?? 'Direção',
     createdAt: a.createdAt.toISOString(),
   };
 }
 
-export async function list(limit = 30): Promise<AnnouncementDTO[]> {
+export async function list(role: AccessRole, limit = 30): Promise<AnnouncementDTO[]> {
   const announcements = await repo().find({
+    where: { audience: In(visibleAudiences(role)) },
     relations: { author: true },
     order: { createdAt: 'DESC' },
     take: limit,
@@ -30,8 +33,8 @@ export async function list(limit = 30): Promise<AnnouncementDTO[]> {
   return announcements.map(toDTO);
 }
 
-export async function findById(id: string): Promise<AnnouncementDTO> {
-  const announcement = await repo().findOne({ where: { id }, relations: { author: true } });
+export async function findById(id: string, role: AccessRole): Promise<AnnouncementDTO> {
+  const announcement = await repo().findOne({ where: { id, audience: In(visibleAudiences(role)) }, relations: { author: true } });
   if (!announcement) throw new HttpError(404, 'Aviso não encontrado');
   return toDTO(announcement);
 }
@@ -42,6 +45,7 @@ export async function create(input: ValidAnnouncementInput, authorId: string): P
       title: input.title,
       message: input.message,
       priority: input.priority,
+      audience: input.audience,
       authorId,
     }),
   );
@@ -54,7 +58,12 @@ export async function update(id: string, input: ValidAnnouncementInput): Promise
   const announcement = await repo().findOne({ where: { id }, relations: { author: true } });
   if (!announcement) throw new HttpError(404, 'Aviso não encontrado');
 
-  Object.assign(announcement, { title: input.title, message: input.message, priority: input.priority });
+  Object.assign(announcement, {
+    title: input.title,
+    message: input.message,
+    priority: input.priority,
+    audience: input.audience,
+  });
   await repo().save(announcement);
   return toDTO(announcement);
 }

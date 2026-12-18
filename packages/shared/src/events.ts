@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { Audience } from './auth';
+
 export const EventType = z.enum(['meeting', 'event', 'campout']);
 export type EventType = z.infer<typeof EventType>;
 
@@ -17,6 +19,7 @@ export const EventInputSchema = z
     location: z.string().trim().max(200).optional(),
     startsAt: z.iso.datetime({ offset: true, message: 'Data de início inválida' }),
     endsAt: z.iso.datetime({ offset: true, message: 'Data de fim inválida' }).optional(),
+    audience: Audience.default('all'),
     notify: z.boolean().default(true),
   })
   .refine((e) => !e.endsAt || new Date(e.endsAt) >= new Date(e.startsAt), {
@@ -51,6 +54,7 @@ export interface Event {
   title: string;
   description: string | null;
   type: EventType;
+  audience: Audience;
   location: string | null;
   startsAt: string;
   endsAt: string | null;

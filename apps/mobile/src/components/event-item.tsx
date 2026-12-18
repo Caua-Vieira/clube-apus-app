@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { EVENT_TYPE_LABEL, type Event, type EventType } from '@apus/shared';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { audienceTag } from '@/lib/audience';
 import { dateTime, dayOfMonth, weekday } from '@/lib/dates';
+import { useSession } from '@/lib/session';
 
 const TYPE_COLORS: Record<EventType, { text: string; background: string }> = {
   meeting: { text: Colors.blue, background: Colors.cardSoft },
@@ -13,6 +15,9 @@ const TYPE_COLORS: Record<EventType, { text: string; background: string }> = {
 
 export function EventItem({ event }: { event: Event }) {
   const color = TYPE_COLORS[event.type];
+  const { session } = useSession();
+  // Só a direção, que vê tudo, precisa saber para quem cada evento é.
+  const tag = session?.role === 'leadership' ? audienceTag(event.audience) : null;
   return (
     <Link href={{ pathname: '/event/[id]', params: { id: event.id } }} asChild>
       <Pressable accessibilityRole="link" style={styles.item}>
@@ -21,7 +26,7 @@ export function EventItem({ event }: { event: Event }) {
           <Text style={[styles.day, { color: color.text }]}>{dayOfMonth(event.startsAt)}</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.type, { color: color.text }]}>{EVENT_TYPE_LABEL[event.type]}</Text>
+          <Text style={[styles.type, { color: color.text }]}>{[EVENT_TYPE_LABEL[event.type], tag].filter(Boolean).join(' · ')}</Text>
           <Text style={styles.title}>{event.title}</Text>
           <Text style={styles.info}>
             {[event.location, dateTime(event.startsAt)].filter(Boolean).join(' · ')}

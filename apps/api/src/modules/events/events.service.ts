@@ -1,6 +1,6 @@
-import { MoreThanOrEqual } from 'typeorm';
-import type { Event as EventDTO } from '@apus/shared';
-import { EventInputSchema } from '@apus/shared';
+import { In, MoreThanOrEqual } from 'typeorm';
+import type { AccessRole, Event as EventDTO } from '@apus/shared';
+import { EventInputSchema, visibleAudiences } from '@apus/shared';
 import type { z } from 'zod';
 
 import { AppDataSource } from '../../database/data-source';
@@ -17,6 +17,7 @@ export function toDTO(e: Event): EventDTO {
     title: e.title,
     description: e.description,
     type: e.type,
+    audience: e.audience,
     location: e.location,
     startsAt: e.startsAt.toISOString(),
     endsAt: e.endsAt?.toISOString() ?? null,
@@ -32,26 +33,35 @@ function fromInput(input: ValidEventInput) {
     title: input.title,
     description: input.description ?? null,
     type: input.type,
+    audience: input.audience,
     location: input.location ?? null,
     startsAt: new Date(input.startsAt),
     endsAt: input.endsAt ? new Date(input.endsAt) : null,
   };
 }
 
-export async function listUpcoming(): Promise<EventDTO[]> {
+export async function listUpcoming(role: AccessRole): Promise<EventDTO[]> {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
+  const audience = In(visibleAudiences(role));
 
   const events = await repo().find({
-    where: [{ startsAt: MoreThanOrEqual(startOfToday) }, { endsAt: MoreThanOrEqual(new Date()) }],
+    where: [
+      { startsAt: MoreThanOrEqual(startOfToday), audience },
+      { endsAt: MoreThanOrEqual(new Date()), audience },
+    ],
     relations: { attachments: true },
     order: { startsAt: 'ASC' },
   });
   return events.map(toDTO);
 }
 
-export async function findById(id: string): Promise<EventDTO> {
-  const event = await repo().findOne({ where: { id }, relations: { attachments: true } });
+export async function findById(id: string, role: AccessRole): Promise<EventDTO> {
+  // Evento de outro público responde 404, como se não existisse.
+  const event = await repo().findOne({
+    where: { id, audience: In(visibleAudiences(role)) },
+    relations: { attachments: true },
+  });
   if (!event) throw new HttpError(404, 'Evento não encontrado');
   return toDTO(event);
 }

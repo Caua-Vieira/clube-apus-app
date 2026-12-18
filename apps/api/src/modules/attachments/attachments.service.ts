@@ -1,6 +1,8 @@
 import {
   ATTACHMENT_MAX_BYTES,
   ATTACHMENT_MAX_PER_EVENT,
+  visibleAudiences,
+  type AccessRole,
   type AttachmentUploadInput,
   type EventAttachment as AttachmentDTO,
 } from '@apus/shared';
@@ -36,8 +38,15 @@ export async function upload(input: AttachmentUploadInput): Promise<AttachmentDT
   return { id: saved.id, name: saved.name, mimeType: saved.mimeType as AttachmentDTO['mimeType'], size: saved.size };
 }
 
-export async function findWithData(id: string): Promise<EventAttachment> {
-  const found = await repo().createQueryBuilder('a').addSelect('a.data').where('a.id = :id', { id }).getOne();
+// O arquivo vale para o mesmo público do evento a que pertence.
+export async function findWithData(id: string, role: AccessRole): Promise<EventAttachment> {
+  const found = await repo()
+    .createQueryBuilder('a')
+    .addSelect('a.data')
+    .innerJoin('a.event', 'e')
+    .where('a.id = :id', { id })
+    .andWhere('e.audience IN (:...audiences)', { audiences: visibleAudiences(role) })
+    .getOne();
   if (!found) throw new HttpError(404, 'Arquivo não encontrado');
   return found;
 }
