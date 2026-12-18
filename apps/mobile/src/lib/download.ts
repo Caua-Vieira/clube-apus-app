@@ -4,14 +4,20 @@ import { Platform } from 'react-native';
 
 import { authorizedRequest } from '@/lib/api';
 
-// Baixa um PDF protegido pelo login. No celular abre a folha de compartilhar
-// (salvar nos Arquivos, WhatsApp, e-mail...); na web, baixa direto pelo navegador.
-export async function downloadPdf(path: string, fileName: string): Promise<void> {
+const UTI: Record<string, string> = {
+  'application/pdf': 'com.adobe.pdf',
+  'image/jpeg': 'public.jpeg',
+  'image/png': 'public.png',
+};
+
+// Baixa um arquivo protegido pelo login. No celular abre a folha de compartilhar
+// (abrir no leitor de PDF, salvar nos Arquivos, WhatsApp...); na web, baixa direto pelo navegador.
+export async function downloadFile(path: string, fileName: string, mimeType: string): Promise<void> {
   const { url, headers } = authorizedRequest(path);
 
   if (Platform.OS === 'web') {
     const response = await fetch(url, { headers });
-    if (!response.ok) throw new Error('Não foi possível baixar o PDF.');
+    if (!response.ok) throw new Error('Não foi possível baixar o arquivo.');
     const blobUrl = URL.createObjectURL(await response.blob());
     const link = document.createElement('a');
     link.href = blobUrl;
@@ -23,8 +29,10 @@ export async function downloadPdf(path: string, fileName: string): Promise<void>
 
   const file = await File.downloadFileAsync(url, new File(Paths.cache, fileName), { headers, idempotent: true });
   if (!(await Sharing.isAvailableAsync())) throw new Error('Este aparelho não consegue compartilhar arquivos.');
-  await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: fileName });
+  await Sharing.shareAsync(file.uri, { mimeType, UTI: UTI[mimeType], dialogTitle: fileName });
 }
+
+export const downloadPdf = (path: string, fileName: string) => downloadFile(path, fileName, 'application/pdf');
 
 // Nome de arquivo seguro: sem acento, espaço ou símbolo.
 export function pdfFileName(prefix: string, name: string): string {

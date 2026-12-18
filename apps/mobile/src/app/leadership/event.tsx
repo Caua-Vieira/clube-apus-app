@@ -1,12 +1,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { EVENT_TYPE_LABEL, EventInputSchema, EventType, type Event } from '@apus/shared';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  ATTACHMENT_MAX_PER_EVENT,
+  EVENT_TYPE_LABEL,
+  EventInputSchema,
+  EventType,
+  type Event,
+  type EventAttachment,
+} from '@apus/shared';
 
+import { useConfirm } from '@/components/confirm-dialog/use-confirm';
 import { Header } from '@/components/header';
 import { Button, ChoiceChips, Field, Status } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { api } from '@/lib/api';
+import { attachmentLabel, formatSize, pickAttachment, type PendingAttachment } from '@/lib/attachments';
 import { combineDateTime, maskDate, maskTime, toDateInput, toTimeInput } from '@/lib/dates';
 import { fieldErrors } from '@/lib/form';
 
@@ -28,6 +38,9 @@ export default function EventForm() {
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<EventAttachment[]>([]);
+  const [pending, setPending] = useState<PendingAttachment[]>([]);
+  const confirm = useConfirm();
 
   useEffect(() => {
     if (!id) return;
@@ -37,6 +50,7 @@ export default function EventForm() {
         setType(e.type);
         setLocation(e.location ?? '');
         setDescription(e.description ?? '');
+        setSaved(e.attachments);
         setStartDate(toDateInput(e.startsAt));
         setStartTime(toTimeInput(e.startsAt));
         if (e.endsAt) {
@@ -47,6 +61,36 @@ export default function EventForm() {
       .catch((e) => setLoadError(e instanceof Error ? e.message : 'Erro ao carregar'))
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function addFile() {
+    if (saved.length + pending.length >= ATTACHMENT_MAX_PER_EVENT) {
+      Alert.alert('Limite de arquivos', `Cada evento aceita até ${ATTACHMENT_MAX_PER_EVENT} arquivos.`);
+      return;
+    }
+    try {
+      const file = await pickAttachment();
+      if (file) setPending((list) => [...list, file]);
+    } catch (e) {
+      Alert.alert('Não foi possível adicionar', e instanceof Error ? e.message : undefined);
+    }
+  }
+
+  async function removeSaved(file: EventAttachment) {
+    const ok = await confirm({
+      title: 'Remover arquivo?',
+      message: `"${file.name}" deixa de aparecer para os pais.`,
+      confirmLabel: 'Remover',
+      danger: true,
+      icon: 'trash-outline',
+    });
+    if (!ok) return;
+    try {
+      await api(`/attachments/${file.id}`, { method: 'DELETE' });
+      setSaved((list) => list.filter((f) => f.id !== file.id));
+    } catch (e) {
+      Alert.alert('Não foi possível remover', e instanceof Error ? e.message : undefined);
+    }
+  }
 
   async function save() {
     const formErrors: Record<string, string> = {};
@@ -76,8 +120,35 @@ export default function EventForm() {
     setErrors({});
     setSaving(true);
     try {
-      await api(editing ? `/events/${id}` : '/events', { method: editing ? 'PUT' : 'POST', body: parsed.data });
-      router.back();
+      const event = await api<Event>(editing ? `/events/${id}` : '/events', {
+        method: editing ? 'PUT' : 'POST',
+        body: parsed.data,
+      });
+
+      // Os arquivos sobem depois do evento salvo; os que falharem ficam na lista para tentar de novo.
+      const failed: PendingAttachment[] = [];
+      for (const file of pending) {
+        try {
+          await api('/attachments', {
+            method: 'POST',
+            body: { eventId: event.id, name: file.name, mimeType: file.mimeType, base64: file.base64 },
+          });
+        } catch {
+          failed.push(file);
+        }
+      }
+
+      if (failed.length === 0) {
+        router.back();
+        return;
+      }
+      Alert.alert(
+        'Evento salvo, mas faltou arquivo',
+        `${failed.length === 1 ? 'Um arquivo não foi enviado' : `${failed.length} arquivos não foram enviados`}. Toque em Salvar para tentar de novo.`,
+      );
+      setPending(failed);
+      void api<Event>(`/events/${event.id}`).then((e) => setSaved(e.attachments)).catch(() => undefined);
+      if (!editing) router.replace({ pathname: '/leadership/event', params: { id: event.id } });
     } catch (e) {
       Alert.alert('Não foi possível salvar', e instanceof Error ? e.message : undefined);
     } finally {
@@ -177,6 +248,22 @@ export default function EventForm() {
                 multiline
                 maxLength={2000}
               />
+              <View style={{ gap: Spacing.sm }}>
+                <Text style={styles.groupLabel}>Documentos (opcional)</Text>
+                <Text style={styles.hint}>PDF ou imagem de até 3 MB, como a autorização de saída ou a lista de materiais.</Text>
+                {saved.map((file) => (
+                  <FileRow key={file.id} name={file.name} detail={`${attachmentLabel(file.mimeType)} · ${formatSize(file.size)}`} onRemove={() => removeSaved(file)} />
+                ))}
+                {pending.map((file, i) => (
+                  <FileRow
+                    key={`${file.name}${i}`}
+                    name={file.name}
+                    detail={`${attachmentLabel(file.mimeType)} · ${formatSize(file.size)} · será enviado ao salvar`}
+                    onRemove={() => setPending((list) => list.filter((_, j) => j !== i))}
+                  />
+                ))}
+                <Button title="Adicionar arquivo" variant="outline" onPress={addFile} />
+              </View>
               <Button title={editing ? 'Salvar alterações' : 'Publicar evento'} onPress={save} loading={saving} />
             </>
           )}
@@ -186,7 +273,35 @@ export default function EventForm() {
   );
 }
 
+function FileRow({ name, detail, onRemove }: { name: string; detail: string; onRemove: () => void }) {
+  return (
+    <View style={styles.file}>
+      <Ionicons name="document-attach-outline" size={22} color={Colors.blue} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontWeight: '600', color: Colors.text }} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.hint}>{detail}</Text>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${name}`} onPress={onRemove} hitSlop={10}>
+        <Ionicons name="close-circle" size={22} color={Colors.textMuted} />
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  hint: { fontSize: 12, color: Colors.textMuted },
+  file: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    backgroundColor: Colors.card,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: Spacing.md,
+  },
   content: { padding: Spacing.xl, gap: Spacing.lg },
   groupLabel: { fontSize: 15, fontWeight: '700', color: Colors.text },
   row: { flexDirection: 'row', gap: Spacing.md },

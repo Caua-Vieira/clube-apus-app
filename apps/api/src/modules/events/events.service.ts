@@ -20,8 +20,9 @@ export function toDTO(e: Event): EventDTO {
     location: e.location,
     startsAt: e.startsAt.toISOString(),
     endsAt: e.endsAt?.toISOString() ?? null,
-    // O upload para o storage entra numa próxima etapa; a URL será montada a partir da chave.
-    attachments: (e.attachments ?? []).map((a) => ({ id: a.id, name: a.name, url: a.storageKey })),
+    attachments: (e.attachments ?? [])
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((a) => ({ id: a.id, name: a.name, mimeType: a.mimeType as EventDTO['attachments'][number]['mimeType'], size: a.size })),
     createdAt: e.createdAt.toISOString(),
   };
 }

@@ -1,18 +1,32 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EVENT_TYPE_LABEL, type Event } from '@apus/shared';
+import { EVENT_TYPE_LABEL, type Event, type EventAttachment } from '@apus/shared';
 
 import { Card, SectionTitle, Status } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { useFetch } from '@/hooks/use-fetch';
+import { attachmentLabel, formatSize, openAttachment } from '@/lib/attachments';
 import { dateTime } from '@/lib/dates';
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: event, error, loading } = useFetch<Event>(`/events/${id}`);
   const { top } = useSafeAreaInsets();
+  const [opening, setOpening] = useState<string | null>(null);
+
+  async function open(attachment: EventAttachment) {
+    setOpening(attachment.id);
+    try {
+      await openAttachment(attachment);
+    } catch (e) {
+      Alert.alert('Não foi possível abrir o arquivo', e instanceof Error ? e.message : undefined);
+    } finally {
+      setOpening(null);
+    }
+  }
 
   return (
     <ScrollView style={{ backgroundColor: Colors.paper }}>
@@ -44,11 +58,28 @@ export default function EventDetail() {
           <>
             <SectionTitle>Documentos do evento</SectionTitle>
             {event.attachments.map((attachment) => (
-              <Pressable key={attachment.id} accessibilityRole="link" onPress={() => Linking.openURL(attachment.url)}>
+              <Pressable
+                key={attachment.id}
+                accessibilityRole="link"
+                disabled={opening === attachment.id}
+                onPress={() => open(attachment)}>
                 <Card style={styles.attachment}>
-                  <Ionicons name="document-text-outline" size={22} color={Colors.red} />
-                  <Text style={{ flex: 1, fontWeight: '600', color: Colors.text }}>{attachment.name}</Text>
-                  <Ionicons name="download-outline" size={20} color={Colors.blue} />
+                  <Ionicons
+                    name={attachment.mimeType === 'application/pdf' ? 'document-text-outline' : 'image-outline'}
+                    size={22}
+                    color={attachment.mimeType === 'application/pdf' ? Colors.red : Colors.blue}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontWeight: '600', color: Colors.text }}>{attachment.name}</Text>
+                    <Text style={{ fontSize: 12, color: Colors.textMuted }}>
+                      {attachmentLabel(attachment.mimeType)} · {formatSize(attachment.size)}
+                    </Text>
+                  </View>
+                  {opening === attachment.id ? (
+                    <ActivityIndicator color={Colors.blue} />
+                  ) : (
+                    <Ionicons name="download-outline" size={20} color={Colors.blue} />
+                  )}
                 </Card>
               </Pressable>
             ))}

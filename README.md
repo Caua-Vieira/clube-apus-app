@@ -78,6 +78,14 @@ As fotos ficam no próprio Postgres (tabela `media`): são poucas e o app reduz 
 - Rotas: `POST /registrations` (qualquer login), `POST /registrations/allow-resubmit`, `GET /registrations`, `GET /registrations/:id`, `GET /registrations/:id/pdf`, `PUT /registrations/:id/status`, `DELETE /registrations/:id`.
 - Depois de atualizar o código: `npm run migration:run -w @apus/api`.
 
+## Anexos dos eventos
+
+- Na tela de **evento** (painel da direção), **Adicionar arquivo** aceita PDF, JPEG ou PNG de até 3 MB, no máximo 5 por evento (ex.: autorização de saída, lista de materiais). Os arquivos sobem depois que o evento é salvo; se algum falhar, o evento fica salvo e o arquivo continua na lista para tentar de novo.
+- Os pais veem **Documentos do evento** no detalhe, com tipo e tamanho. Tocar baixa o arquivo e abre a folha de compartilhar do celular (leitor de PDF, Arquivos, WhatsApp).
+- Os arquivos ficam no **próprio Postgres** (`event_attachments.data`, bytea), no mesmo modelo das fotos. Para poucos documentos por ano isso é suficiente e não exige conta nem chave de outro serviço. Se o volume crescer (o plano gratuito do Neon tem 0,5 GB), o próximo passo é mover os arquivos para o Cloudflare R2 mantendo a mesma API.
+- A API confere os primeiros bytes (PDF, JPEG, PNG), então não basta renomear a extensão. Rotas: `POST /attachments` e `DELETE /attachments/:id` (direção), `GET /attachments/:id` (qualquer login).
+- Depois de atualizar o código: `npm run migration:run -w @apus/api`.
+
 ## Verificação
 
 ```bash
