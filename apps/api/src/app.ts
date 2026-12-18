@@ -9,6 +9,7 @@ import { authRoutes } from './modules/auth/auth.routes';
 import { clubRoutes } from './modules/club/club.routes';
 import { contactsRoutes } from './modules/contacts/contacts.routes';
 import { eventsRoutes } from './modules/events/events.routes';
+import { attachmentsRoutes } from './modules/attachments/attachments.routes';
 import { mediaRoutes } from './modules/media/media.routes';
 import { registrationsRoutes } from './modules/registrations/registrations.routes';
 
@@ -25,6 +26,7 @@ export function createApp() {
   );
   // Antes do parser global: o upload de foto tem limite próprio, maior.
   app.use('/media', mediaRoutes);
+  app.use('/attachments', attachmentsRoutes);
   app.use('/registrations', registrationsRoutes);
   app.use(express.json({ limit: '1mb' }));
 
